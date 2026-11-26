@@ -1,0 +1,1428 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>黑红赛博朋克控制台</title>
+    <!-- Tailwind CSS -->
+    <script src="assets/vendor/tailwind.js"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background-color: #050508;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        .font-orbitron {
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        /* 背景微光网格 */
+        .cyber-grid {
+            background-size: 40px 40px;
+            background-image: 
+                linear-gradient(to right, rgba(255, 0, 55, 0.05) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 0, 55, 0.05) 1px, transparent 1px);
+        }
+
+        /* 黑红赛博按钮共同基础样式 */
+        .btn-cyber {
+            position: relative;
+            background: linear-gradient(135deg, #1c0309 0%, #0a0104 100%);
+            border: 2px solid #ff0037;
+            clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+            box-shadow: 0 0 20px rgba(255, 0, 55, 0.3), inset 0 0 15px rgba(255, 0, 55, 0.2);
+            transition: all 0.25s ease;
+            user-select: none;
+        }
+
+        .btn-cyber:hover {
+            background: linear-gradient(135deg, #ff0037 0%, #a30021 100%);
+            box-shadow: 0 0 35px rgba(255, 0, 55, 0.8), inset 0 0 25px rgba(255, 255, 255, 0.4);
+            transform: translateY(-3px) scale(1.02);
+            color: #ffffff !important;
+        }
+
+        .btn-cyber:active {
+            transform: translateY(1px) scale(0.98);
+        }
+
+        .btn-cyber:disabled {
+            cursor: wait;
+            opacity: 0.62;
+            transform: none;
+        }
+
+        /* 扑克牌基质 - 黑曜石切角发光风格 */
+        .cyber-card {
+            background: linear-gradient(145deg, #18181c 0%, #0a0a0d 100%);
+            border: 2px solid rgba(255, 0, 55, 0.35);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.9),
+                        0 0 15px rgba(255, 0, 55, 0.15),
+                        inset 0 0 12px rgba(255, 0, 55, 0.1);
+            clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px), 0 12px);
+            transition: opacity 0.55s ease,
+                        transform 0.7s cubic-bezier(0.2, 1.25, 0.36, 1),
+                        margin-bottom 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+                        border-color 0.3s ease,
+                        box-shadow 0.3s ease;
+            transform-origin: bottom center;
+            user-select: none;
+            will-change: transform, opacity;
+        }
+
+        /* 扑克牌悬停抽起效果 */
+        .cyber-card:hover {
+            border-color: #ff0037;
+            box-shadow: 0 15px 35px -5px rgba(255, 0, 55, 0.5),
+                        0 0 30px rgba(255, 0, 55, 0.4),
+                        inset 0 0 20px rgba(255, 0, 55, 0.3);
+            z-index: 50 !important;
+            margin-bottom: 35px !important;
+        }
+
+        .cards-stage {
+            position: relative;
+            height: clamp(300px, 34vw, 410px);
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .portfolio-card {
+            padding: 0 !important;
+            overflow: hidden;
+            background: #f7ecd5;
+        }
+
+        .portfolio-card__image {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            pointer-events: none;
+            user-select: none;
+            -webkit-user-drag: none;
+        }
+
+        /* 自包含布局：外部样式加载失败时页面仍保持完整结构。 */
+        html,
+        body {
+            min-height: 100%;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+        }
+
+        #particleCanvas {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        #backBtn {
+            position: fixed;
+            top: 1rem;
+            left: 1rem;
+            z-index: 30;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            color: #ff4565;
+            font-family: 'Orbitron', 'Microsoft YaHei', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        body > header {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            margin-top: 1rem;
+            text-align: center;
+        }
+
+        body > header h1 {
+            margin: 0;
+            color: #fff;
+            font-family: 'Orbitron', 'Microsoft YaHei', sans-serif;
+            font-size: clamp(2.35rem, 4.8vw, 4.1rem);
+            font-weight: 900;
+            line-height: 1.1;
+            letter-spacing: 0.08em;
+            text-shadow: 0 0 18px rgba(255, 0, 55, 0.55);
+            background: linear-gradient(90deg, #e9002e, #ff3c5e 52%, #fff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        body > header p {
+            margin: 0.4rem 0 0;
+            color: rgba(255, 60, 94, 0.85);
+            font-family: 'Orbitron', 'Microsoft YaHei', sans-serif;
+            font-size: clamp(0.7rem, 1.2vw, 0.9rem);
+            letter-spacing: 0.2em;
+        }
+
+        body > main {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            width: 100%;
+            max-width: 72rem;
+            min-height: 380px;
+            margin: auto 0;
+        }
+
+        #cards-deck {
+            min-height: 380px;
+        }
+
+        #cards-deck .cyber-card {
+            position: absolute;
+            bottom: 0;
+            cursor: pointer;
+        }
+
+        body > footer {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        #startBtn,
+        #redealBtn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            font-family: 'Orbitron', 'Microsoft YaHei', sans-serif;
+        }
+
+        #startBtn {
+            padding: 1rem 2.5rem;
+            color: #fff;
+            font-size: 1.2rem;
+            font-weight: 900;
+            letter-spacing: 0.14em;
+        }
+
+        #redealBtn {
+            padding: 1rem 2rem;
+            color: #ff4565;
+            font-size: 1.05rem;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+        }
+
+        .portfolio-card__badge {
+            position: absolute;
+            top: 12px;
+            right: 0;
+            z-index: 2;
+            padding: 7px 11px 7px 14px;
+            color: #fff;
+            background: linear-gradient(135deg, #ff0037, #970020);
+            border-left: 1px solid rgba(255, 255, 255, 0.55);
+            box-shadow: 0 0 18px rgba(255, 0, 55, 0.72);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: 0.15em;
+            clip-path: polygon(8px 0, 100% 0, 100% 100%, 0 100%, 0 8px);
+            pointer-events: none;
+        }
+
+        body.gallery-open {
+            overflow: hidden;
+        }
+
+        /* 十二花神海报缩略图画廊 */
+        .poster-gallery,
+        .poster-preview {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.28s ease, visibility 0.28s ease;
+        }
+
+        .poster-gallery {
+            z-index: 120;
+            padding: 22px;
+            background:
+                radial-gradient(circle at 50% 18%, rgba(255, 0, 55, 0.2), transparent 42%),
+                rgba(2, 2, 5, 0.9);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+        }
+
+        .poster-gallery::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-size: 32px 32px;
+            background-image:
+                linear-gradient(to right, rgba(255, 0, 55, 0.055) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 0, 55, 0.055) 1px, transparent 1px);
+            mask-image: linear-gradient(to bottom, black, transparent 78%);
+            pointer-events: none;
+        }
+
+        .poster-gallery.is-open,
+        .poster-preview.is-open {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        .poster-gallery__panel {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            width: min(1160px, calc(100vw - 44px));
+            max-height: min(90vh, 1080px);
+            overflow: hidden;
+            background: linear-gradient(150deg, rgba(24, 24, 30, 0.98), rgba(5, 5, 8, 0.99));
+            border: 1px solid rgba(255, 0, 55, 0.55);
+            box-shadow:
+                0 32px 100px rgba(0, 0, 0, 0.86),
+                0 0 35px rgba(255, 0, 55, 0.18),
+                inset 0 0 55px rgba(255, 0, 55, 0.035);
+            clip-path: polygon(20px 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%, 0 20px);
+            transform: translateY(24px) scale(0.97);
+            transition: transform 0.38s cubic-bezier(0.2, 0.9, 0.2, 1);
+        }
+
+        .poster-gallery.is-open .poster-gallery__panel {
+            transform: translateY(0) scale(1);
+        }
+
+        .poster-gallery__header {
+            flex: 0 0 auto;
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 24px;
+            padding: 24px 28px 18px;
+            border-bottom: 1px solid rgba(255, 0, 55, 0.24);
+            background: linear-gradient(90deg, rgba(255, 0, 55, 0.075), transparent 62%);
+        }
+
+        .poster-gallery__eyebrow {
+            margin: 0 0 7px;
+            color: #ff3155;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+        }
+
+        .poster-gallery__title-row {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .poster-gallery__title {
+            margin: 0;
+            color: #fff;
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(21px, 2.8vw, 34px);
+            font-weight: 900;
+            letter-spacing: 0.08em;
+            line-height: 1.15;
+            text-shadow: 0 0 18px rgba(255, 0, 55, 0.38);
+        }
+
+        .poster-gallery__count {
+            display: inline-flex;
+            align-items: center;
+            min-height: 26px;
+            padding: 0 9px;
+            color: #ff6580;
+            border: 1px solid rgba(255, 49, 85, 0.65);
+            background: rgba(255, 0, 55, 0.09);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: 0.15em;
+        }
+
+        .poster-gallery__subtitle {
+            margin: 8px 0 0;
+            color: rgba(240, 243, 248, 0.56);
+            font-size: 13px;
+            letter-spacing: 0.08em;
+        }
+
+        .poster-gallery__close,
+        .poster-preview__close,
+        .poster-preview__nav {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex: 0 0 auto;
+            color: #ff4565;
+            border: 1px solid rgba(255, 0, 55, 0.65);
+            background: rgba(20, 4, 9, 0.92);
+            font-family: 'Orbitron', sans-serif;
+            cursor: pointer;
+            transition: color 0.2s ease, background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .poster-gallery__close {
+            width: 42px;
+            height: 42px;
+            font-size: 23px;
+            clip-path: polygon(8px 0, 100% 0, 100% 100%, 0 100%, 0 8px);
+        }
+
+        .poster-gallery__close:hover,
+        .poster-preview__close:hover,
+        .poster-preview__nav:hover {
+            color: #fff;
+            background: #ff0037;
+            box-shadow: 0 0 22px rgba(255, 0, 55, 0.65);
+        }
+
+        .poster-gallery__close:focus-visible,
+        .poster-preview__close:focus-visible,
+        .poster-preview__nav:focus-visible,
+        .poster-tile:focus-visible {
+            outline: 2px solid #fff;
+            outline-offset: 3px;
+        }
+
+        .poster-gallery__body {
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow-y: auto;
+            padding: 20px 28px 30px;
+            scrollbar-width: thin;
+            scrollbar-color: #ff0037 #141418;
+        }
+
+        .poster-gallery__body::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .poster-gallery__body::-webkit-scrollbar-track {
+            background: #141418;
+        }
+
+        .poster-gallery__body::-webkit-scrollbar-thumb {
+            background: #ff0037;
+            border: 2px solid #141418;
+        }
+
+        .poster-gallery__grid {
+            display: grid;
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .poster-tile {
+            position: relative;
+            display: block;
+            width: 100%;
+            padding: 0;
+            overflow: hidden;
+            color: #fff;
+            background: #09090c;
+            border: 1px solid rgba(255, 0, 55, 0.25);
+            font: inherit;
+            text-align: left;
+            appearance: none;
+            cursor: zoom-in;
+            transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .poster-tile:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255, 49, 85, 0.95);
+            box-shadow: 0 16px 34px rgba(0, 0, 0, 0.55), 0 0 22px rgba(255, 0, 55, 0.24);
+        }
+
+        .poster-tile__image-wrap {
+            position: relative;
+            display: block;
+            aspect-ratio: 1240 / 1754;
+            overflow: hidden;
+            background:
+                radial-gradient(circle at 50% 45%, rgba(255, 0, 55, 0.12), transparent 54%),
+                #050507;
+        }
+
+        .poster-tile__image {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.35s ease;
+        }
+
+        .poster-tile:hover .poster-tile__image {
+            transform: scale(1.035);
+            filter: brightness(1.06);
+        }
+
+        .poster-tile__index {
+            position: absolute;
+            top: 9px;
+            left: 9px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 30px;
+            height: 23px;
+            padding: 0 7px;
+            color: #fff;
+            background: rgba(4, 4, 7, 0.78);
+            border: 1px solid rgba(255, 49, 85, 0.62);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            backdrop-filter: blur(6px);
+        }
+
+        .poster-tile__meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 12px 13px 13px;
+            border-top: 1px solid rgba(255, 0, 55, 0.18);
+            background: linear-gradient(90deg, #121216, #09090c);
+        }
+
+        .poster-tile__name {
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+        }
+
+        .poster-tile__action {
+            color: rgba(255, 49, 85, 0.72);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 8px;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            white-space: nowrap;
+        }
+
+        .poster-preview {
+            z-index: 220;
+            padding: 30px;
+            background: rgba(1, 1, 3, 0.95);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        .poster-preview__figure {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+            max-width: 90vw;
+            margin: 0;
+        }
+
+        .poster-preview__image {
+            display: block;
+            width: auto;
+            max-width: min(78vw, 900px);
+            max-height: 78vh;
+            object-fit: contain;
+            border: 1px solid rgba(255, 0, 55, 0.48);
+            box-shadow: 0 24px 80px rgba(0, 0, 0, 0.8), 0 0 38px rgba(255, 0, 55, 0.14);
+        }
+
+        .poster-preview__caption {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            color: #fff;
+            font-size: 17px;
+            font-weight: 700;
+            letter-spacing: 0.16em;
+        }
+
+        .poster-preview__caption span:last-child {
+            color: #ff4565;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 10px;
+            letter-spacing: 0.12em;
+        }
+
+        .poster-preview__close {
+            position: absolute;
+            top: 22px;
+            right: 22px;
+            width: 44px;
+            height: 44px;
+            z-index: 2;
+            font-size: 25px;
+        }
+
+        .poster-preview__nav {
+            position: absolute;
+            top: 50%;
+            width: 48px;
+            height: 66px;
+            z-index: 2;
+            font-size: 34px;
+            transform: translateY(-50%);
+        }
+
+        .poster-preview__nav:hover {
+            transform: translateY(-50%) scale(1.04);
+        }
+
+        .poster-preview__nav--prev {
+            left: 24px;
+        }
+
+        .poster-preview__nav--next {
+            right: 24px;
+        }
+
+        /* 红色花色与字色发光 */
+        .text-cyber-red {
+            color: #ff1e43;
+            text-shadow: 0 0 10px rgba(255, 30, 67, 0.7);
+        }
+
+        /* 白色花色与字色发光 */
+        .text-cyber-white {
+            color: #f0f3f8;
+            text-shadow: 0 0 8px rgba(240, 243, 248, 0.5);
+        }
+
+        /* 发牌飞入初始态 */
+        .card-enter {
+            opacity: 0;
+            transform: translateY(-250px) scale(0.3) rotate(-180deg) !important;
+        }
+
+        .cards-stage::before {
+            content: "";
+            position: absolute;
+            left: 18%;
+            right: 18%;
+            bottom: 8px;
+            height: 70px;
+            background: radial-gradient(ellipse at center, rgba(255, 0, 55, 0.12), transparent 70%);
+            filter: blur(10px);
+            pointer-events: none;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .cyber-card {
+                transition-duration: 0.01ms;
+            }
+
+            .card-enter {
+                transform: translateY(30px) scale(0.92) rotate(0deg) !important;
+            }
+
+            .poster-gallery,
+            .poster-preview,
+            .poster-gallery__panel,
+            .poster-tile,
+            .poster-tile__image {
+                transition-duration: 0.01ms;
+            }
+        }
+
+        @media (max-width: 1100px) {
+            .poster-gallery__grid {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 899px) {
+            .cards-stage {
+                height: 270px;
+            }
+
+            .poster-gallery__grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 640px) {
+            .cards-stage {
+                height: 240px;
+            }
+
+            .poster-gallery {
+                padding: 10px;
+            }
+
+            .poster-gallery__panel {
+                width: calc(100vw - 20px);
+                max-height: 94vh;
+                clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+            }
+
+            .poster-gallery__header {
+                padding: 18px 17px 14px;
+            }
+
+            .poster-gallery__subtitle {
+                font-size: 11px;
+            }
+
+            .poster-gallery__body {
+                padding: 14px 14px 20px;
+            }
+
+            .poster-gallery__grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 11px;
+            }
+
+            .poster-tile__meta {
+                padding: 9px 10px 10px;
+            }
+
+            .poster-tile__name {
+                font-size: 14px;
+            }
+
+            .poster-tile__action {
+                display: none;
+            }
+
+            .poster-preview {
+                padding: 15px;
+            }
+
+            .poster-preview__image {
+                max-width: 92vw;
+                max-height: 76vh;
+            }
+
+            .poster-preview__close {
+                top: 12px;
+                right: 12px;
+            }
+
+            .poster-preview__nav {
+                width: 38px;
+                height: 54px;
+                background: rgba(20, 4, 9, 0.76);
+            }
+
+            .poster-preview__nav--prev {
+                left: 8px;
+            }
+
+            .poster-preview__nav--next {
+                right: 8px;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between items-center relative cyber-grid p-4">
+
+    <!-- 粒子系统 Canvas -->
+    <canvas id="particleCanvas" class="fixed inset-0 pointer-events-none z-0"></canvas>
+
+    <!-- 左上角返回按钮 -->
+    <a
+        id="backBtn"
+        class="btn-cyber fixed top-4 left-4 z-30 px-4 py-2 text-red-500 hover:text-white font-orbitron text-sm font-bold flex items-center space-x-2 group border-red-500/50"
+        href="index.html"
+        aria-label="返回上一页"
+    >
+        <i class="fa-solid fa-chevron-left group-hover:-translate-x-1 transition-transform duration-300"></i>
+        <span class="tracking-widest">返回</span>
+    </a>
+
+    <!-- 顶栏标题 -->
+    <header class="z-10 text-center mt-4">
+        <h1 class="text-3xl md:text-5xl font-orbitron font-black tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-red-600 via-red-500 to-white drop-shadow-[0_0_15px_rgba(255,0,55,0.6)]">
+            CYBER DECK 2077
+        </h1>
+        <p class="text-xs md:text-sm text-red-500/80 font-orbitron tracking-widest mt-1">黑曜石黑红赛博发牌系统</p>
+    </header>
+
+    <!-- 扑克牌扇形展牌容器 -->
+    <main class="z-10 w-full max-w-6xl my-auto flex justify-center items-end min-h-[380px] relative">
+        <div id="cards-deck" class="cards-stage flex justify-center items-end w-full relative">
+            <!-- 卡牌将通过 JS 动态生成 -->
+        </div>
+    </main>
+
+    <!-- 底部控制按钮组 (开始发牌 + 重新发牌) -->
+    <footer class="z-10 mb-12 flex flex-wrap justify-center items-center gap-6">
+        
+        <!-- 1. 开始发牌按钮 -->
+        <button id="startBtn" onclick="handleStartDeal(event)" class="btn-cyber px-10 py-4 text-white font-orbitron text-xl font-black flex items-center space-x-3 group border-red-500">
+            <i class="fa-solid fa-play group-hover:scale-125 transition-transform duration-300 text-red-500 group-hover:text-white"></i>
+            <span class="tracking-widest">开始发牌</span>
+        </button>
+
+        <!-- 2. 重新发牌按钮 -->
+        <button id="redealBtn" onclick="handleRedeal(event)" class="btn-cyber px-8 py-4 text-red-500 font-orbitron text-lg font-bold flex items-center space-x-3 group">
+            <i class="fa-solid fa-rotate-right group-hover:rotate-180 transition-transform duration-500 text-xl"></i>
+            <span class="tracking-widest">重新发牌</span>
+        </button>
+
+    </footer>
+
+    <!-- 十二花神海报缩略图画廊 -->
+    <div id="posterGallery" class="poster-gallery" aria-hidden="true">
+        <section
+            class="poster-gallery__panel"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="posterGalleryTitle"
+            aria-describedby="posterGallerySubtitle"
+        >
+            <header class="poster-gallery__header">
+                <div>
+                    <p class="poster-gallery__eyebrow">POSTER ARCHIVE // FLOWER GODDESS</p>
+                    <div class="poster-gallery__title-row">
+                        <h2 id="posterGalleryTitle" class="poster-gallery__title">十二花神海报图鉴</h2>
+                        <span class="poster-gallery__count">12 WORKS</span>
+                    </div>
+                    <p id="posterGallerySubtitle" class="poster-gallery__subtitle">点击任意缩略图，查看完整海报</p>
+                </div>
+                <button id="posterGalleryClose" class="poster-gallery__close" type="button" aria-label="关闭海报画廊">&times;</button>
+            </header>
+            <div class="poster-gallery__body">
+                <div id="posterGrid" class="poster-gallery__grid"></div>
+            </div>
+        </section>
+    </div>
+
+    <!-- 海报大图预览 -->
+    <div id="posterPreview" class="poster-preview" aria-hidden="true">
+        <div role="dialog" aria-modal="true" aria-labelledby="posterPreviewCaption">
+            <button id="posterPreviewClose" class="poster-preview__close" type="button" aria-label="关闭大图">&times;</button>
+            <button id="posterPreviewPrev" class="poster-preview__nav poster-preview__nav--prev" type="button" aria-label="上一张海报">&lsaquo;</button>
+            <figure class="poster-preview__figure">
+                <img id="posterPreviewImage" class="poster-preview__image" src="" alt="" width="1600" height="2263">
+                <figcaption id="posterPreviewCaption" class="poster-preview__caption">
+                    <span id="posterPreviewName"></span>
+                    <span id="posterPreviewIndex"></span>
+                </figcaption>
+            </figure>
+            <button id="posterPreviewNext" class="poster-preview__nav poster-preview__nav--next" type="button" aria-label="下一张海报">&rsaquo;</button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. Web Audio API 音效合成引擎 ---
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new AudioCtx();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        // 按钮触发音效
+        function playBtnSound(freqStart = 150, freqEnd = 600) {
+            try {
+                initAudio();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(freqStart, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(freqEnd, audioCtx.currentTime + 0.2);
+                gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+                gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.2);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.2);
+            } catch (e) {
+                console.error("Audio error:", e);
+            }
+        }
+
+        // 卡牌发牌滑动音效
+        function playCardSound() {
+            try {
+                initAudio();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(400, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(120, audioCtx.currentTime + 0.08);
+                gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.08);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.08);
+            } catch (e) {
+                console.error("Card audio error:", e);
+            }
+        }
+
+        // --- 2. 扑克牌数据与渲染 ---
+        const rawCards = [
+            {
+                rank: '2',
+                suit: 'diamonds',
+                src: 'assets/cards/logo.webp',
+                label: '标志设计卡牌'
+            },
+            {
+                rank: '3',
+                suit: 'hearts',
+                src: 'assets/cards/illustration.webp',
+                label: '插画设计卡牌'
+            },
+            {
+                rank: '10',
+                suit: 'clubs',
+                src: 'assets/cards/poster.webp',
+                label: '海报设计卡牌'
+            },
+            {
+                rank: '4',
+                suit: 'clubs',
+                src: 'assets/cards/interface.webp',
+                label: '界面设计卡牌'
+            },
+            {
+                rank: '5',
+                suit: 'spades',
+                src: 'assets/cards/visual.webp',
+                label: '可视化设计卡牌'
+            },
+            {
+                rank: '9',
+                suit: 'spades',
+                src: 'assets/cards/graphic.webp',
+                label: '平面设计卡牌'
+            },
+            {
+                rank: '6',
+                suit: 'spades',
+                src: 'assets/cards/postcard.webp',
+                label: '明信片设计卡牌'
+            },
+            {
+                rank: '9',
+                suit: 'diamonds',
+                src: 'assets/cards/book.webp',
+                label: '书籍设计卡牌'
+            }
+        ];
+
+        const flowerPosters = [
+            { name: '芙蓉花', slug: 'furong' },
+            { name: '桂花', slug: 'guihua' },
+            { name: '荷花', slug: 'hehua' },
+            { name: '菊花', slug: 'juhua' },
+            { name: '梅花', slug: 'meihua' },
+            { name: '牡丹', slug: 'mudan' },
+            { name: '山茶花', slug: 'shancha' },
+            { name: '石榴花', slug: 'shiliu' },
+            { name: '水仙花', slug: 'shuixian' },
+            { name: '桃花', slug: 'taohua' },
+            { name: '杏花', slug: 'xinghua' },
+            { name: '玉簪花', slug: 'yuzan' }
+        ].map((poster) => ({
+            ...poster,
+            thumb: `assets/flowers/thumbs/${poster.slug}.jpg`,
+            full: `assets/flowers/full/${poster.slug}.jpg`
+        }));
+
+        rawCards.forEach((card) => {
+            const preload = new Image();
+            preload.src = card.src;
+        });
+
+        let dealTimers = [];
+        let dealRunId = 0;
+        let isDealing = false;
+        let activeDeck = rawCards;
+
+        function stopDealTimers() {
+            dealTimers.forEach(clearTimeout);
+            dealTimers = [];
+        }
+
+        function shuffleDeck(deck) {
+            const shuffled = [...deck];
+            for (let i = shuffled.length - 1; i > 0; i -= 1) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        function setDealControlsBusy(isBusy) {
+            document.getElementById('startBtn').disabled = isBusy;
+            document.getElementById('redealBtn').disabled = isBusy;
+        }
+
+        function openCardDetail(card) {
+            playBtnSound(260, 820);
+            const params = new URLSearchParams({
+                rank: card.rank,
+                suit: card.suit.toUpperCase(),
+                artwork: card.src
+            });
+            window.location.href = `cyber-card-detail.html?${params.toString()}`;
+        }
+
+        const posterGallery = document.getElementById('posterGallery');
+        const posterGrid = document.getElementById('posterGrid');
+        const posterGalleryClose = document.getElementById('posterGalleryClose');
+        const posterPreview = document.getElementById('posterPreview');
+        const posterPreviewImage = document.getElementById('posterPreviewImage');
+        const posterPreviewName = document.getElementById('posterPreviewName');
+        const posterPreviewIndex = document.getElementById('posterPreviewIndex');
+        const posterPreviewClose = document.getElementById('posterPreviewClose');
+        const posterPreviewPrev = document.getElementById('posterPreviewPrev');
+        const posterPreviewNext = document.getElementById('posterPreviewNext');
+        let lastGalleryTrigger = null;
+        let activePosterIndex = 0;
+        let isGalleryRendered = false;
+
+        function renderPosterGallery() {
+            if (isGalleryRendered) return;
+
+            const fragment = document.createDocumentFragment();
+            flowerPosters.forEach((poster, index) => {
+                const tile = document.createElement('button');
+                tile.className = 'poster-tile';
+                tile.type = 'button';
+                tile.setAttribute('aria-label', `查看${poster.name}完整海报`);
+
+                const imageWrap = document.createElement('span');
+                imageWrap.className = 'poster-tile__image-wrap';
+
+                const image = document.createElement('img');
+                image.className = 'poster-tile__image';
+                image.src = poster.thumb;
+                image.alt = `${poster.name}海报缩略图`;
+                image.width = 480;
+                image.height = 679;
+                image.loading = index < 4 ? 'eager' : 'lazy';
+                image.decoding = 'async';
+                image.draggable = false;
+                imageWrap.appendChild(image);
+
+                const number = document.createElement('span');
+                number.className = 'poster-tile__index';
+                number.textContent = String(index + 1).padStart(2, '0');
+                imageWrap.appendChild(number);
+
+                const meta = document.createElement('span');
+                meta.className = 'poster-tile__meta';
+
+                const name = document.createElement('span');
+                name.className = 'poster-tile__name';
+                name.textContent = poster.name;
+
+                const action = document.createElement('span');
+                action.className = 'poster-tile__action';
+                action.textContent = 'VIEW FULL';
+
+                meta.append(name, action);
+                tile.append(imageWrap, meta);
+                tile.addEventListener('click', () => openPosterPreview(index));
+                fragment.appendChild(tile);
+            });
+
+            posterGrid.replaceChildren(fragment);
+            isGalleryRendered = true;
+        }
+
+        function openPosterGallery(trigger) {
+            renderPosterGallery();
+            lastGalleryTrigger = trigger || document.activeElement;
+            playBtnSound(280, 760);
+            document.body.classList.add('gallery-open');
+            posterGallery.classList.add('is-open');
+            posterGallery.setAttribute('aria-hidden', 'false');
+            window.setTimeout(() => posterGalleryClose.focus(), 80);
+        }
+
+        function closePosterGallery() {
+            if (!posterGallery.classList.contains('is-open')) return;
+
+            closePosterPreview();
+            posterGallery.classList.remove('is-open');
+            posterGallery.setAttribute('aria-hidden', 'true');
+            document.body.classList.remove('gallery-open');
+            playBtnSound(520, 180);
+
+            window.setTimeout(() => {
+                if (lastGalleryTrigger && lastGalleryTrigger.isConnected) {
+                    lastGalleryTrigger.focus();
+                }
+            }, 120);
+        }
+
+        function updatePosterPreview() {
+            const poster = flowerPosters[activePosterIndex];
+            posterPreviewImage.src = poster.full;
+            posterPreviewImage.alt = `${poster.name}完整海报`;
+            posterPreviewName.textContent = poster.name;
+            posterPreviewIndex.textContent = `${String(activePosterIndex + 1).padStart(2, '0')} / ${String(flowerPosters.length).padStart(2, '0')}`;
+        }
+
+        function openPosterPreview(index) {
+            activePosterIndex = index;
+            updatePosterPreview();
+            playBtnSound(360, 840);
+            posterPreview.classList.add('is-open');
+            posterPreview.setAttribute('aria-hidden', 'false');
+            posterPreviewClose.focus();
+        }
+
+        function closePosterPreview() {
+            if (!posterPreview.classList.contains('is-open')) return;
+
+            posterPreview.classList.remove('is-open');
+            posterPreview.setAttribute('aria-hidden', 'true');
+
+            const activeTile = posterGrid.children[activePosterIndex];
+            if (activeTile) {
+                window.setTimeout(() => activeTile.focus(), 80);
+            }
+        }
+
+        function stepPosterPreview(direction) {
+            activePosterIndex = (activePosterIndex + direction + flowerPosters.length) % flowerPosters.length;
+            updatePosterPreview();
+            playCardSound();
+        }
+
+        function handleGalleryKeydown(event) {
+            const isPreviewOpen = posterPreview.classList.contains('is-open');
+            const isGalleryOpen = posterGallery.classList.contains('is-open');
+            if (!isPreviewOpen && !isGalleryOpen) return;
+
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                if (isPreviewOpen) {
+                    closePosterPreview();
+                } else {
+                    closePosterGallery();
+                }
+                return;
+            }
+
+            if (!isPreviewOpen) return;
+            if (event.key === 'ArrowLeft') {
+                event.preventDefault();
+                stepPosterPreview(-1);
+            } else if (event.key === 'ArrowRight') {
+                event.preventDefault();
+                stepPosterPreview(1);
+            }
+        }
+
+        posterGalleryClose.addEventListener('click', closePosterGallery);
+        posterGallery.addEventListener('click', (event) => {
+            if (event.target === posterGallery) closePosterGallery();
+        });
+        posterPreviewClose.addEventListener('click', closePosterPreview);
+        posterPreviewPrev.addEventListener('click', () => stepPosterPreview(-1));
+        posterPreviewNext.addEventListener('click', () => stepPosterPreview(1));
+        posterPreview.addEventListener('click', (event) => {
+            if (event.target === posterPreview) closePosterPreview();
+        });
+        document.addEventListener('keydown', handleGalleryKeydown);
+
+        function renderDeck(deck) {
+            const container = document.getElementById('cards-deck');
+            container.innerHTML = '';
+
+            const totalCards = deck.length;
+            const midIndex = (totalCards - 1) / 2;
+            const isCompact = window.innerWidth < 900;
+            const isNarrow = window.innerWidth < 640;
+            const isLarge = window.innerWidth >= 1536;
+            const spread = isNarrow ? 26 : isCompact ? 43 : isLarge ? 74 : 66;
+            const cardWidth = isNarrow ? 100 : isCompact ? 144 : isLarge ? 204 : 184;
+            const cardHeight = Math.round(cardWidth * (1671 / 900));
+
+            deck.forEach((card, index) => {
+                const cardEl = document.createElement('div');
+                const rotateDeg = (index - midIndex) * 6;
+                const translateY = Math.abs(index - midIndex) * 7;
+
+                cardEl.className = 'cyber-card portfolio-card card-enter absolute cursor-pointer';
+                cardEl.style.width = `${cardWidth}px`;
+                cardEl.style.height = `${cardHeight}px`;
+                cardEl.style.left = `calc(50% + ${(index - midIndex) * spread}px - ${cardWidth / 2}px)`;
+                cardEl.style.transform = `rotate(${rotateDeg}deg) translateY(${translateY}px)`;
+                cardEl.style.zIndex = index + 10;
+                cardEl.setAttribute('aria-label', card.label);
+                cardEl.setAttribute('role', 'button');
+                cardEl.setAttribute('tabindex', '0');
+                cardEl.title = `查看${card.label}`;
+
+                const image = document.createElement('img');
+                image.className = 'portfolio-card__image';
+                image.src = card.src;
+                image.alt = '';
+                image.width = 900;
+                image.height = 1671;
+                image.decoding = 'async';
+                image.draggable = false;
+                cardEl.appendChild(image);
+
+                cardEl.addEventListener('mouseenter', playCardSound);
+                cardEl.addEventListener('click', () => openCardDetail(card));
+                cardEl.addEventListener('keydown', (event) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        openCardDetail(card);
+                    }
+                });
+                container.appendChild(cardEl);
+            });
+        }
+
+        // 逐张发牌；初次进入页面和点击“开始发牌”都会使用此动画。
+        function triggerDealAnimation({ shuffle = false } = {}) {
+            if (isDealing) return;
+
+            isDealing = true;
+            setDealControlsBusy(true);
+            stopDealTimers();
+            const runId = ++dealRunId;
+
+            if (shuffle) {
+                activeDeck = shuffleDeck(rawCards);
+            }
+
+            renderDeck(activeDeck);
+            const cards = document.querySelectorAll('.cyber-card');
+
+            cards.forEach((card, i) => {
+                const timer = setTimeout(() => {
+                    if (runId !== dealRunId) return;
+                    card.classList.remove('card-enter');
+                    playCardSound();
+
+                    if (i === cards.length - 1) {
+                        const finishTimer = setTimeout(() => {
+                            if (runId !== dealRunId) return;
+                            isDealing = false;
+                            setDealControlsBusy(false);
+                        }, 480);
+                        dealTimers.push(finishTimer);
+                    }
+                }, i * 75);
+                dealTimers.push(timer);
+            });
+        }
+
+        function redealAnimation(event) {
+            if (isDealing) return;
+
+            const button = event.currentTarget;
+            isDealing = true;
+            setDealControlsBusy(true);
+            playBtnSound(400, 200);
+
+            const rect = button.getBoundingClientRect();
+            triggerParticles(rect.left + rect.width / 2, rect.top + rect.height / 2);
+            stopDealTimers();
+            const runId = ++dealRunId;
+            const cards = Array.from(document.querySelectorAll('.cyber-card'));
+
+            if (!cards.length) {
+                isDealing = false;
+                setDealControlsBusy(false);
+                triggerDealAnimation({ shuffle: true });
+                return;
+            }
+
+            cards.forEach((card, i) => {
+                const timer = setTimeout(() => {
+                    if (runId !== dealRunId) return;
+                    card.classList.add('card-enter');
+                    playCardSound();
+                }, i * 40);
+                dealTimers.push(timer);
+            });
+
+            const shuffleTimer = setTimeout(() => {
+                if (runId !== dealRunId) return;
+                isDealing = false;
+                triggerDealAnimation({ shuffle: true });
+            }, cards.length * 40 + 360);
+            dealTimers.push(shuffleTimer);
+        }
+
+        // 点击事件处理
+        function handleStartDeal(event) {
+            playBtnSound(200, 800);
+            const rect = event.currentTarget.getBoundingClientRect();
+            triggerParticles(rect.left + rect.width / 2, rect.top + rect.height / 2);
+            triggerDealAnimation();
+        }
+
+        function handleRedeal(event) {
+            redealAnimation(event);
+        }
+
+        // 始终返回作品集首页，避免浏览历史改变返回目标。
+        function handleBack(event) {
+            event.preventDefault();
+            playBtnSound(260, 620);
+            const originX = 42;
+            const originY = 38;
+            triggerParticles(originX, originY);
+
+            window.setTimeout(() => {
+                window.location.href = 'index.html';
+            }, 120);
+        }
+
+        document.getElementById('backBtn').addEventListener('click', handleBack);
+
+        // --- 3. 黑红粒子爆裂动画 ---
+        const canvas = document.getElementById('particleCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        let deckResizeFrame = 0;
+        window.addEventListener('resize', () => {
+            window.cancelAnimationFrame(deckResizeFrame);
+            deckResizeFrame = window.requestAnimationFrame(() => {
+                if (isDealing) return;
+                renderDeck(activeDeck);
+                document.querySelectorAll('.cyber-card').forEach((card) => {
+                    card.classList.remove('card-enter');
+                });
+            });
+        }, { passive: true });
+
+        class Particle {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                this.vx = (Math.random() - 0.5) * 14;
+                this.vy = (Math.random() - 0.5) * 14;
+                this.size = Math.random() * 4 + 2;
+                this.color = Math.random() > 0.3 ? '#ff0037' : '#ffffff';
+                this.alpha = 1;
+                this.decay = Math.random() * 0.03 + 0.015;
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.alpha -= this.decay;
+            }
+
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, this.alpha);
+                ctx.fillStyle = this.color;
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        function triggerParticles(originX, originY) {
+            const x = originX || window.innerWidth / 2;
+            const y = originY || (window.innerHeight - 100);
+            for (let i = 0; i < 45; i++) {
+                particles.push(new Particle(x, y));
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach((p, index) => {
+                p.update();
+                p.draw();
+                if (p.alpha <= 0) particles.splice(index, 1);
+            });
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        // START GAME 跳转进入页面后，DOM 就绪即播放首轮发牌。
+        function playInitialDeal() {
+            window.requestAnimationFrame(() => {
+                window.setTimeout(() => triggerDealAnimation(), 80);
+            });
+        }
+
+        // 从详情页返回时可能命中浏览器缓存，需要恢复发牌按钮状态。
+        window.addEventListener('pageshow', (event) => {
+            if (!event.persisted) return;
+            isDealing = false;
+            stopDealTimers();
+            setDealControlsBusy(false);
+        });
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', playInitialDeal, { once: true });
+        } else {
+            playInitialDeal();
+        }
+    </script>
+</body>
+</html>

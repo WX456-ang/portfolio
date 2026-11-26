@@ -206,6 +206,371 @@ p {
   color: #55554f;
 }
 
+/* ----------------------------------------------------------------- start */
+
+.hero__action {
+  --start-red: #ff2638;
+  --start-red-bright: #ff5967;
+  --start-tech: "Bahnschrift SemiCondensed", "Arial Narrow", "Segoe UI",
+    sans-serif;
+  position: absolute;
+  top: 50%;
+  left: clamp(74px, 9vw, 150px);
+  z-index: 4;
+  display: flex;
+  width: clamp(292px, 24vw, 344px);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 30px;
+  transform: translateY(-50%);
+}
+
+.hero__action::before {
+  content: "";
+  position: absolute;
+  top: -170px;
+  left: -190px;
+  z-index: -1;
+  width: min(650px, 52vw);
+  height: 500px;
+  background-image:
+    linear-gradient(to right, rgba(255, 38, 56, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 38, 56, 0.07) 1px, transparent 1px);
+  background-size: 34px 34px;
+  -webkit-mask-image: radial-gradient(circle at 38% 50%, #000 0%, transparent 70%);
+  mask-image: radial-gradient(circle at 38% 50%, #000 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.hero__start-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+  margin-left: 2px;
+  padding: 0 11px;
+  border: 1px solid rgba(255, 38, 56, 0.42);
+  background: rgba(40, 4, 9, 0.56);
+  box-shadow: 0 0 20px rgba(255, 38, 56, 0.13);
+  color: #ff7781;
+  font-family: var(--start-tech);
+  font-size: 9.5px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: border-color 0.3s ease, color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.hero__start-status-dot {
+  width: 5px;
+  height: 5px;
+  flex: 0 0 auto;
+  background: var(--start-red);
+  box-shadow: 0 0 0 0 rgba(255, 38, 56, 0.65);
+  animation: startStatusPing 1.9s ease-out infinite;
+}
+
+.hero__action.is-active .hero__start-status {
+  border-color: rgba(255, 89, 103, 0.75);
+  color: #ff9da4;
+  box-shadow: 0 0 26px rgba(255, 38, 56, 0.3);
+}
+
+.hero__start-stage {
+  position: relative;
+  width: 100%;
+  height: 84px;
+  isolation: isolate;
+}
+
+.hero__start-particles {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 0;
+  width: 560px;
+  height: 420px;
+  max-width: none;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.hero__start-glow {
+  position: absolute;
+  inset: 5px -7px;
+  z-index: 1;
+  background: linear-gradient(
+    90deg,
+    #ff1531 0%,
+    #a60723 42%,
+    #ef1435 75%,
+    #760418 100%
+  );
+  filter: blur(23px);
+  opacity: 0.56;
+  pointer-events: none;
+  animation: startGlowPulse 2.5s ease-in-out infinite;
+  transition: opacity 0.35s ease, filter 0.35s ease;
+}
+
+.hero__start-button {
+  clip-path: polygon(
+    12px 0,
+    100% 0,
+    100% calc(100% - 12px),
+    calc(100% - 12px) 100%,
+    0 100%,
+    0 12px
+  );
+  position: relative;
+  z-index: 2;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: space-between;
+  overflow: hidden;
+  padding: 0 17px 0 27px;
+  border: 1px solid rgba(255, 38, 56, 0.9);
+  background: #08080a;
+  box-shadow:
+    inset 0 0 28px rgba(255, 38, 56, 0.08),
+    0 0 32px rgba(255, 38, 56, 0.34);
+  color: #fff;
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.2s ease, border-color 0.2s ease,
+    box-shadow 0.3s ease;
+}
+
+.hero__start-button:hover {
+  border-color: var(--start-red-bright);
+  box-shadow:
+    inset 0 0 34px rgba(255, 38, 56, 0.13),
+    0 0 44px rgba(255, 38, 56, 0.48);
+  transform: translateY(-2px);
+}
+
+.hero__start-button:active {
+  transform: translateY(0) scale(0.965);
+}
+
+.hero__start-button:focus-visible {
+  outline: 1px solid #fff;
+  outline-offset: 5px;
+}
+
+.hero__start-stage:hover .hero__start-glow,
+.hero__start-stage:focus-within .hero__start-glow {
+  opacity: 0.9;
+  filter: blur(29px);
+}
+
+.hero__start-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background:
+    linear-gradient(90deg, rgba(102, 3, 22, 0.82), rgba(48, 3, 12, 0.32) 58%),
+    radial-gradient(circle at 82% 50%, rgba(255, 38, 56, 0.12), transparent 50%);
+  transition: opacity 0.3s ease;
+}
+
+.hero__start-shimmer {
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: 3;
+  width: 58%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.3) 50%,
+    transparent 100%
+  );
+  transform: skewX(-20deg) translateX(-190%);
+  pointer-events: none;
+}
+
+.hero__start-button:hover .hero__start-shimmer,
+.hero__start-button.is-starting .hero__start-shimmer {
+  animation: startShimmer 0.78s ease-in-out;
+}
+
+.hero__start-scanlines {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: repeating-linear-gradient(
+    180deg,
+    transparent 0 3px,
+    rgba(0, 0, 0, 0.28) 3px 4px
+  );
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.hero__start-copy {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+}
+
+.hero__start-kicker,
+.hero__start-label {
+  display: block;
+  font-family: var(--start-tech);
+  text-transform: uppercase;
+}
+
+.hero__start-kicker {
+  color: #ff6976;
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.25em;
+}
+
+.hero__start-label {
+  color: #f8f8f5;
+  font-size: 25px;
+  font-style: italic;
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: 0.055em;
+  text-shadow: 0 2px 14px rgba(255, 38, 56, 0.68);
+}
+
+.hero__start-icon {
+  position: relative;
+  z-index: 4;
+  display: grid;
+  width: 45px;
+  height: 45px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid rgba(255, 38, 56, 0.65);
+  background: rgba(9, 9, 11, 0.85);
+  box-shadow: 0 0 14px rgba(255, 38, 56, 0.13);
+  transition: transform 0.3s ease, border-color 0.3s ease,
+    background 0.3s ease;
+}
+
+.hero__start-icon svg {
+  width: 18px;
+  height: 18px;
+  margin-left: 2px;
+  fill: var(--start-red);
+  transition: fill 0.3s ease, transform 0.3s ease;
+}
+
+.hero__start-button:hover .hero__start-icon,
+.hero__start-button:focus-visible .hero__start-icon {
+  border-color: var(--start-red-bright);
+  background: var(--start-red);
+  transform: scale(1.08);
+}
+
+.hero__start-button:hover .hero__start-icon svg,
+.hero__start-button:focus-visible .hero__start-icon svg {
+  fill: #050506;
+  transform: translateX(2px);
+}
+
+.hero__start-corner {
+  position: absolute;
+  z-index: 5;
+  width: 8px;
+  height: 8px;
+  pointer-events: none;
+}
+
+.hero__start-corner--top {
+  top: 3px;
+  left: 3px;
+  border-top: 2px solid var(--start-red-bright);
+  border-left: 2px solid var(--start-red-bright);
+}
+
+.hero__start-corner--bottom {
+  right: 3px;
+  bottom: 3px;
+  border-right: 2px solid var(--start-red-bright);
+  border-bottom: 2px solid var(--start-red-bright);
+}
+
+.hero__start-button.is-starting {
+  animation: startButtonKick 0.58s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+.hero__start-stage.is-starting .hero__start-glow {
+  animation: startBurst 0.8s ease-out;
+}
+
+@keyframes startStatusPing {
+  0% {
+    box-shadow: 0 0 0 0 rgba(255, 38, 56, 0.65);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 6px rgba(255, 38, 56, 0);
+  }
+}
+
+@keyframes startGlowPulse {
+  0%,
+  100% {
+    opacity: 0.48;
+    transform: scale(0.985);
+  }
+  50% {
+    opacity: 0.76;
+    transform: scale(1.025);
+  }
+}
+
+@keyframes startShimmer {
+  0% {
+    transform: skewX(-20deg) translateX(-190%);
+  }
+  100% {
+    transform: skewX(-20deg) translateX(330%);
+  }
+}
+
+@keyframes startButtonKick {
+  0% {
+    transform: scale(0.965);
+  }
+  35% {
+    transform: scale(1.025);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes startBurst {
+  0% {
+    opacity: 0.65;
+    filter: blur(20px);
+  }
+  45% {
+    opacity: 1;
+    filter: blur(36px);
+  }
+  100% {
+    opacity: 0.56;
+    filter: blur(23px);
+  }
+}
+
 .hero__foot {
   position: absolute;
   left: var(--pad);
@@ -261,7 +626,7 @@ p {
   max-width: 33ch;
   font-size: clamp(0.82rem, 1.02vw, 0.94rem);
   line-height: 1.85;
-  color: var(--grass);
+  color: #e53935;
 }
 
 .hero__tags {
@@ -676,7 +1041,7 @@ a.contact__value:hover {
 
 @media (max-width: 860px) {
   .hero {
-    min-height: 0;
+    min-height: 100svh;
     padding-bottom: 96px;
   }
 
@@ -684,12 +1049,33 @@ a.contact__value:hover {
     display: none;
   }
 
+  .hero__action {
+    position: relative;
+    top: auto;
+    left: auto;
+    width: min(344px, calc(100% - var(--pad) * 2));
+    margin: 27svh var(--pad) 0;
+    transform: none;
+  }
+
+  .hero__action::before {
+    top: -150px;
+    left: -130px;
+    width: 520px;
+    height: 430px;
+  }
+
+  .hero__start-particles {
+    width: 500px;
+    height: 380px;
+  }
+
   .hero__text {
     align-items: flex-start;
     text-align: left;
     gap: 14px;
     min-height: 0;
-    padding: 34svh var(--pad) 34px;
+    padding: 42px var(--pad) 34px;
   }
 
   .hero__tags {
@@ -733,6 +1119,33 @@ a.contact__value:hover {
     padding-right: 8px;
   }
 
+  .hero__action {
+    gap: 25px;
+    margin-top: 25svh;
+  }
+
+  .hero__start-stage {
+    height: 76px;
+  }
+
+  .hero__start-status {
+    font-size: 8.5px;
+    letter-spacing: 0.13em;
+  }
+
+  .hero__start-button {
+    padding: 0 13px 0 22px;
+  }
+
+  .hero__start-label {
+    font-size: 22px;
+  }
+
+  .hero__start-icon {
+    width: 41px;
+    height: 41px;
+  }
+
   .hero__foot {
     bottom: 18px;
   }
@@ -749,6 +1162,22 @@ a.contact__value:hover {
 
   .hero__scroll i {
     animation: none;
+  }
+
+  .hero__start-glow,
+  .hero__start-stage.is-starting .hero__start-glow,
+  .hero__start-status-dot,
+  .hero__start-button.is-starting,
+  .hero__start-button:hover .hero__start-shimmer,
+  .hero__start-button.is-starting .hero__start-shimmer {
+    animation: none;
+  }
+
+  .hero__start-button,
+  .hero__start-icon,
+  .hero__start-icon svg,
+  .hero__start-glow {
+    transition: none;
   }
 
   .tile {

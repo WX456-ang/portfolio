@@ -9,22 +9,53 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="stylesheet" href="styles.css?v=10">
+  <link rel="stylesheet" href="styles.css?v=12">
 </head>
 <body>
   <header class="topbar" id="topbar">
     <a class="topbar__mark" href="#top">W.ang.X-</a>
-    <nav class="topbar__nav" aria-label="主导航">
-      <a href="#work">作品</a>
-      <a href="#about">关于</a>
-      <a href="#contact">联系</a>
-    </nav>
   </header>
 
   <main>
     <section class="hero" id="top">
       <div class="hero__trail" id="heroTrail" aria-hidden="true"></div>
       <p class="hero__aside" aria-hidden="true">Portfolio · 2026</p>
+
+      <div class="hero__action" id="startExperience">
+        <p class="hero__start-status" role="status" aria-live="polite">
+          <span class="hero__start-status-dot" aria-hidden="true"></span>
+          <span id="startStatusText">SYSTEM READY · PRESS TO START</span>
+        </p>
+
+        <div class="hero__start-stage">
+          <canvas class="hero__start-particles" id="startParticles" aria-hidden="true"></canvas>
+          <div class="hero__start-glow" aria-hidden="true"></div>
+          <a
+            class="hero__start-button"
+            id="startGameBtn"
+            href="cyber-deck.html"
+            aria-label="开始浏览作品集"
+          >
+            <span class="hero__start-bg" aria-hidden="true"></span>
+            <span class="hero__start-shimmer" aria-hidden="true"></span>
+            <span class="hero__start-scanlines" aria-hidden="true"></span>
+
+            <span class="hero__start-copy">
+              <span class="hero__start-kicker" id="startKicker">LEVEL 01 · READY</span>
+              <span class="hero__start-label" id="startLabel">START GAME</span>
+            </span>
+
+            <span class="hero__start-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false">
+                <path d="M8 5.4v13.2L19 12 8 5.4Z"></path>
+              </svg>
+            </span>
+
+            <span class="hero__start-corner hero__start-corner--top" aria-hidden="true"></span>
+            <span class="hero__start-corner hero__start-corner--bottom" aria-hidden="true"></span>
+          </a>
+        </div>
+      </div>
 
       <div class="hero__text">
         <p class="hero__eyebrow">Visual Communication Design</p>
@@ -53,79 +84,9 @@
       </div>
     </section>
 
-    <section class="work" id="work">
-      <div class="work__head">
-        <div>
-          <p class="section__label">Selected Work</p>
-          <h2 class="section__title">作品精选</h2>
-        </div>
-        <div class="filters" id="filters" role="group" aria-label="作品分类筛选"></div>
-      </div>
-      <div class="grid" id="grid"></div>
-    </section>
-
-    <section class="about" id="about">
-      <p class="section__label">About</p>
-      <p class="about__statement">
-        视觉传达设计师，关注内容与形式之间的平衡。从品牌标志系统到一本书、
-        一张海报、一组信息图，我习惯先理清逻辑，再用最少的元素把话说清楚。
-      </p>
-      <div class="about__columns">
-        <div class="about__block">
-          <h3>擅长</h3>
-          <ul>
-            <li>品牌标志与 CIS 系统</li>
-            <li>书籍 / 画册 / 明信片编辑设计</li>
-            <li>插画与系列视觉延展</li>
-            <li>信息可视化与信息图</li>
-            <li>动态图形与短视频视觉</li>
-          </ul>
-        </div>
-        <div class="about__block">
-          <h3>工作方式</h3>
-          <ul>
-            <li>先梳理信息层级，再落版式</li>
-            <li>以网格与色彩秩序控制整体感</li>
-            <li>交付完整规范，便于落地执行</li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <section class="contact" id="contact">
-      <p class="section__label">Contact</p>
-      <p class="contact__lead">有项目想聊，可以直接写信给我。</p>
-      <div class="contact__rows">
-        <div class="contact__row">
-          <span class="contact__key">Email</span>
-          <a class="contact__value" href="mailto:3247906061@qq.com">3247906061@qq.com</a>
-        </div>
-        <div class="contact__row">
-          <span class="contact__key">微信</span>
-          <span class="contact__value">WX13550673556</span>
-        </div>
-        <div class="contact__row">
-          <span class="contact__key">电话</span>
-          <a class="contact__value" href="tel:13550673556">13550673556</a>
-        </div>
-        <div class="contact__row">
-          <span class="contact__key">所在地</span>
-          <span class="contact__value">中国 · 重庆</span>
-        </div>
-      </div>
-    </section>
   </main>
 
-  <footer class="footer">
-    <span>© 2026 W.ang.X-</span>
-    <span>视觉传达设计 · 汪馨</span>
-  </footer>
-
-  <noscript>
-    <p class="noscript">本站的作品网格需要启用 JavaScript 才能显示。</p>
-  </noscript>
-
-  <script src="data.js?v=10"></script>
-  <script src="main.js?v=10"></script>
+  <script src="data.js?v=11"></script>
+  <script src="main.js?v=13"></script>
 </body>
 </html>

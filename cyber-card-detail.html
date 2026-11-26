@@ -1,0 +1,2557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CYBER_DECK // Cyberpunk Poker Vault</title>
+    <!-- Tailwind CSS -->
+    <script src="assets/vendor/tailwind.js"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Orbitron & Rajdhani -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cyber: {
+                            black: '#07070a',
+                            dark: '#0f0f17',
+                            card: '#141420',
+                            red: '#ff0055',
+                            neonRed: '#ff2a6d',
+                            glowRed: '#ff003c',
+                            blue: '#05d9e8',
+                            purple: '#7b2cbf',
+                            gold: '#ffb703'
+                        }
+                    },
+                    fontFamily: {
+                        orbitron: ['Orbitron', 'sans-serif'],
+                        rajdhani: ['Rajdhani', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        /* Custom Cyberpunk Styles */
+        body {
+            background-color: #07070a;
+            color: #e0e0e0;
+            font-family: 'Rajdhani', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Scanline Overlay */
+        .scanlines {
+            background: linear-gradient(
+                rgba(18, 16, 16, 0) 50%, 
+                rgba(0, 0, 0, 0.35) 50%
+            ), linear-gradient(
+                90deg,
+                rgba(255, 0, 85, 0.03),
+                rgba(0, 0, 0, 0),
+                rgba(0, 217, 232, 0.03)
+            );
+            background-size: 100% 4px, 6px 100%;
+            pointer-events: none;
+        }
+
+        /* Keep the decorative scanlines behind the interface and card artwork. */
+        .background-scanlines {
+            z-index: 1;
+        }
+
+        /* Cyberpunk Grid Background */
+        .bg-grid {
+            background-size: 40px 40px;
+            background-image: 
+                linear-gradient(to right, rgba(255, 0, 85, 0.07) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 0, 85, 0.07) 1px, transparent 1px);
+        }
+
+        /* Glowing Effects */
+        .neon-border-red {
+            border: 1px solid #ff0055;
+            box-shadow: 0 0 15px rgba(255, 0, 85, 0.4), inset 0 0 15px rgba(255, 0, 85, 0.2);
+        }
+
+        .neon-text-red {
+            text-shadow: 0 0 8px rgba(255, 0, 85, 0.8), 0 0 20px rgba(255, 0, 85, 0.5);
+        }
+
+        .neon-glow-box {
+            box-shadow: 0 0 25px rgba(255, 0, 85, 0.3);
+        }
+
+        /* 3D Tilt Card Perspective */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+
+        .card-inner {
+            transition: transform 0.15s ease-out;
+            transform-style: preserve-3d;
+        }
+
+        .card-artwork {
+            position: absolute;
+            inset: 8px;
+            z-index: 5;
+            display: none;
+            width: calc(100% - 16px);
+            height: calc(100% - 16px);
+            object-fit: contain;
+            border-radius: 12px;
+            background: #f7ecd5;
+            filter: none;
+            opacity: 1;
+            image-rendering: auto;
+            pointer-events: none;
+        }
+
+        #mainCardContainer.has-artwork .card-hud {
+            visibility: hidden;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        #mainCardContainer.has-artwork .card-artwork {
+            display: block;
+        }
+
+        /* Book detail gallery: six full-spread page thumbnails. */
+        #deckThumbnails.book-spread-gallery {
+            display: grid;
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            gap: 14px;
+            overflow: visible;
+        }
+
+        #deckThumbnails.postcard-gallery {
+            display: grid;
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            gap: 12px;
+            overflow: visible;
+        }
+
+        #deckThumbnails.postcard-gallery .book-spread-card__image {
+            aspect-ratio: 900 / 1237;
+            background: #050507;
+        }
+
+        #deckThumbnails.poster-gallery {
+            display: grid;
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            gap: 14px;
+            overflow: visible;
+        }
+
+        #deckThumbnails.poster-gallery .book-spread-card__image {
+            aspect-ratio: 1240 / 1754;
+            object-fit: cover;
+            background: #050507;
+        }
+
+        #deckThumbnails.illustration-gallery {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 14px;
+            overflow: visible;
+        }
+
+        #deckThumbnails.illustration-gallery .book-spread-card__image {
+            aspect-ratio: 1240 / 1754;
+            object-fit: cover;
+            background: #f4f1e8;
+        }
+
+        #deckThumbnails.logo-gallery,
+        #deckThumbnails.graphic-gallery,
+        #deckThumbnails.interface-gallery {
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+            overflow: visible;
+        }
+
+        .project-gallery-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding: 0;
+            border: 1px solid rgba(255, 0, 85, 0.3);
+            border-radius: 12px;
+            background: linear-gradient(135deg, rgba(15, 15, 23, 0.92), rgba(7, 7, 10, 0.86));
+            box-shadow: inset 0 0 24px rgba(255, 0, 85, 0.04);
+        }
+
+        .project-gallery-group__header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 14px 14px 10px;
+            border-bottom: 1px solid rgba(255, 0, 85, 0.2);
+        }
+
+        .project-gallery-group__title {
+            margin: 0;
+            color: #fff;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 14px;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+        }
+
+        .project-gallery-group__subtitle {
+            margin: 4px 0 0;
+            color: #6b7280;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+        }
+
+        .project-gallery-group__count {
+            flex: 0 0 auto;
+            padding: 4px 8px;
+            border: 1px solid rgba(255, 0, 85, 0.4);
+            border-radius: 3px;
+            background: rgba(255, 0, 85, 0.08);
+            color: #ff2a6d;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 9px;
+            letter-spacing: 0.1em;
+        }
+
+        .project-gallery-group__grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 14px;
+        }
+
+        .project-gallery-group__grid > .book-spread-card,
+        #deckThumbnails.illustration-gallery > .book-spread-card,
+        #deckThumbnails.visual-gallery > .book-spread-card {
+            flex: 0 0 calc(16.666667% - 11.666667px);
+            max-width: calc(16.666667% - 11.666667px);
+        }
+
+        #deckThumbnails.logo-gallery .book-spread-card__image {
+            box-sizing: border-box;
+            aspect-ratio: 1240 / 1754;
+            padding: 12px;
+            object-fit: contain;
+            background: #f5f5f5;
+        }
+
+        #deckThumbnails.logo-gallery .project-gallery-group__grid {
+            flex-direction: row;
+            flex-wrap: nowrap;
+            align-items: center;
+            justify-content: center;
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 16px 0 6px;
+        }
+
+        #deckThumbnails.logo-gallery .project-gallery-group__grid > .book-spread-card {
+            flex: 0 0 auto;
+            width: calc(16.666667% - 11.666667px);
+            max-width: calc(16.666667% - 11.666667px);
+        }
+
+        #deckThumbnails.graphic-gallery .book-spread-card__image {
+            aspect-ratio: 1240 / 1754;
+            object-fit: cover;
+            background: #f4f1e8;
+        }
+
+        #deckThumbnails.interface-gallery .book-spread-card__image {
+            aspect-ratio: 1240 / 1754;
+            object-fit: contain;
+            background: #f4f4f5;
+        }
+
+        #deckThumbnails.visual-gallery {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 14px;
+            overflow: visible;
+        }
+
+        #deckThumbnails.visual-gallery .book-spread-card__image {
+            aspect-ratio: 1240 / 1754;
+            object-fit: contain;
+            background: #070908;
+        }
+
+        .book-spread-card {
+            position: relative;
+            display: flex;
+            min-width: 0;
+            flex-direction: column;
+            gap: 8px;
+            padding: 7px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 0, 85, 0.48);
+            border-radius: 10px;
+            background: linear-gradient(145deg, rgba(20, 20, 32, 0.98), rgba(7, 7, 10, 0.98));
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.42), inset 0 0 14px rgba(255, 0, 85, 0.08);
+            cursor: zoom-in;
+            text-align: left;
+            transform-origin: center bottom;
+            transition:
+                transform 280ms cubic-bezier(0.2, 0.9, 0.2, 1),
+                border-color 240ms ease,
+                box-shadow 280ms ease,
+                filter 240ms ease;
+        }
+
+        .book-spread-card::before,
+        .book-spread-card::after {
+            content: "";
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            pointer-events: none;
+        }
+
+        .book-spread-card::before {
+            top: -1px;
+            left: -1px;
+            border-top: 2px solid #ff2a6d;
+            border-left: 2px solid #ff2a6d;
+        }
+
+        .book-spread-card::after {
+            right: -1px;
+            bottom: -1px;
+            border-right: 2px solid #ff2a6d;
+            border-bottom: 2px solid #ff2a6d;
+        }
+
+        .book-spread-card:hover,
+        .book-spread-card:focus-visible {
+            z-index: 10;
+            outline: none;
+            border-color: rgba(255, 42, 109, 0.98);
+            box-shadow:
+                0 20px 42px rgba(0, 0, 0, 0.72),
+                0 0 30px rgba(255, 0, 85, 0.4),
+                inset 0 0 18px rgba(255, 0, 85, 0.12);
+            transform: translateY(-11px) scale(1.035);
+            filter: brightness(1.06);
+        }
+
+        .book-spread-card__image {
+            display: block;
+            width: 100%;
+            aspect-ratio: 1600 / 1135;
+            border-radius: 5px;
+            object-fit: cover;
+            background: #f4f1e8;
+            pointer-events: none;
+        }
+
+        .book-spread-card__meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 0 3px 2px;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            color: #9ca3af;
+        }
+
+        .book-spread-card__meta span:last-child {
+            color: #ff2a6d;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 9px;
+        }
+
+        .book-preview {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 42px 24px;
+            background: rgba(3, 3, 6, 0.92);
+            backdrop-filter: blur(10px);
+        }
+
+        .book-preview[hidden] {
+            display: none;
+        }
+
+        .book-preview__img {
+            display: block;
+            box-sizing: border-box;
+            max-width: min(1500px, 92vw);
+            max-height: 82vh;
+            border: 1px solid rgba(255, 0, 85, 0.48);
+            border-radius: 8px;
+            box-shadow: 0 0 48px rgba(255, 0, 85, 0.22);
+            object-fit: contain;
+        }
+
+        .book-preview__caption {
+            position: absolute;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 11px;
+            letter-spacing: 0.18em;
+            color: rgba(255, 255, 255, 0.72);
+            white-space: nowrap;
+        }
+
+        .book-preview__nav {
+            position: absolute;
+            top: 50%;
+            z-index: 3;
+            display: grid;
+            width: 54px;
+            height: 72px;
+            place-items: center;
+            border: 1px solid rgba(255, 0, 85, 0.58);
+            border-radius: 12px;
+            background: rgba(8, 8, 12, 0.82);
+            color: #ff2a6d;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 42px;
+            line-height: 1;
+            cursor: pointer;
+            user-select: none;
+            transform: translateY(-50%);
+            backdrop-filter: blur(8px);
+            transition: background 180ms ease, color 180ms ease, border-color 180ms ease, transform 180ms ease;
+        }
+
+        .book-preview__nav:hover,
+        .book-preview__nav:focus-visible {
+            outline: none;
+            border-color: #ff2a6d;
+            background: #ff0055;
+            color: #fff;
+            transform: translateY(-50%) scale(1.06);
+        }
+
+        .book-preview__nav--prev {
+            left: 20px;
+        }
+
+        .book-preview__nav--next {
+            right: 20px;
+        }
+
+        .book-preview__close {
+            position: absolute;
+            top: 18px;
+            right: 22px;
+            display: grid;
+            width: 42px;
+            height: 42px;
+            place-items: center;
+            border: 1px solid rgba(255, 0, 85, 0.65);
+            border-radius: 50%;
+            background: rgba(255, 0, 85, 0.12);
+            color: #ff2a6d;
+            font-size: 18px;
+            transition: background 180ms ease, color 180ms ease;
+        }
+
+        .book-preview__close:hover {
+            background: #ff0055;
+            color: white;
+        }
+
+        @media (max-width: 1180px) {
+            #deckThumbnails.book-spread-gallery {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+
+            #deckThumbnails.postcard-gallery {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+            }
+
+            #deckThumbnails.poster-gallery {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+            }
+
+            .project-gallery-group__grid > .book-spread-card,
+            #deckThumbnails.illustration-gallery > .book-spread-card,
+            #deckThumbnails.visual-gallery > .book-spread-card {
+                flex-basis: calc(25% - 10.5px);
+                max-width: calc(25% - 10.5px);
+            }
+
+            #deckThumbnails.logo-gallery .project-gallery-group__grid > .book-spread-card {
+                width: calc(25% - 10.5px);
+                max-width: calc(25% - 10.5px);
+            }
+
+            #deckThumbnails.logo-gallery .project-gallery-group__grid {
+                justify-content: flex-start;
+            }
+        }
+
+        @media (max-width: 640px) {
+            #deckThumbnails.book-spread-gallery {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 10px;
+            }
+
+            #deckThumbnails.postcard-gallery {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 8px;
+            }
+
+            #deckThumbnails.poster-gallery {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 10px;
+            }
+
+            #deckThumbnails.illustration-gallery,
+            #deckThumbnails.visual-gallery {
+                gap: 10px;
+            }
+
+            .project-gallery-group {
+                gap: 9px;
+            }
+
+            .project-gallery-group__grid {
+                gap: 10px;
+            }
+
+            .project-gallery-group__header {
+                padding: 10px 10px 8px;
+            }
+
+            .project-gallery-group__title {
+                font-size: 11px;
+            }
+
+            .project-gallery-group__subtitle {
+                font-size: 9px;
+            }
+
+            .project-gallery-group__count {
+                font-size: 8px;
+            }
+
+            #deckThumbnails.logo-gallery .book-spread-card__image {
+                padding: 4px;
+            }
+
+            #deckThumbnails.logo-gallery .project-gallery-group__grid > .book-spread-card {
+                width: calc(50% - 5px);
+                max-width: calc(50% - 5px);
+            }
+
+            .project-gallery-group__grid > .book-spread-card,
+            #deckThumbnails.illustration-gallery > .book-spread-card,
+            #deckThumbnails.visual-gallery > .book-spread-card {
+                flex-basis: calc(50% - 5px);
+                max-width: calc(50% - 5px);
+            }
+
+            .book-preview {
+                padding: 58px 12px;
+            }
+
+            .book-preview__nav {
+                width: 42px;
+                height: 58px;
+                font-size: 34px;
+            }
+
+            .book-preview__nav--prev {
+                left: 8px;
+            }
+
+            .book-preview__nav--next {
+                right: 8px;
+            }
+        }
+
+        @media (max-width: 460px) {
+            #deckThumbnails.postcard-gallery {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        .stat-label-trigger {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            min-width: 0;
+        }
+
+        #statsGrid.single-stat {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .stat-label-trigger.has-detail {
+            color: #fff;
+            cursor: help;
+            border-bottom: 1px dotted rgba(255, 42, 109, 0.72);
+        }
+
+        .stat-tooltip {
+            --tooltip-accent: #ff5471;
+            --tooltip-border: rgba(255, 42, 109, 0.72);
+            --tooltip-glow: rgba(255, 0, 85, 0.24);
+            --tooltip-arrow-bg: #16080e;
+            position: absolute;
+            bottom: calc(100% + 12px);
+            left: 0;
+            z-index: 80;
+            display: grid;
+            gap: 7px;
+            width: min(460px, 58vw);
+            padding: 16px 18px;
+            color: #d9dbe3;
+            background:
+                linear-gradient(135deg, rgba(20, 12, 20, 0.98), rgba(7, 8, 13, 0.99));
+            border: 1px solid var(--tooltip-border);
+            border-radius: 9px;
+            box-shadow:
+                0 20px 50px rgba(0, 0, 0, 0.76),
+                0 0 24px var(--tooltip-glow),
+                inset 0 0 22px var(--tooltip-glow);
+            font-family: 'Rajdhani', 'Microsoft YaHei', sans-serif;
+            font-size: 12px;
+            font-weight: 500;
+            line-height: 1.55;
+            letter-spacing: 0.035em;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transform: translateY(7px);
+            transition: opacity 180ms ease, visibility 180ms ease, transform 180ms ease;
+        }
+
+        .stat-tooltip::after {
+            content: "";
+            position: absolute;
+            bottom: -7px;
+            left: 26px;
+            width: 12px;
+            height: 12px;
+            background: var(--tooltip-arrow-bg);
+            border-right: 1px solid var(--tooltip-border);
+            border-bottom: 1px solid var(--tooltip-border);
+            transform: rotate(45deg);
+        }
+
+        .stat-label-trigger.has-detail:hover .stat-tooltip,
+        .stat-label-trigger.has-detail:focus-within .stat-tooltip {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .stat-tooltip__line strong {
+            color: var(--tooltip-accent);
+            font-weight: 800;
+        }
+
+        .stat-tooltip--defense {
+            --tooltip-accent: #22d3ee;
+            --tooltip-border: rgba(5, 217, 232, 0.72);
+            --tooltip-glow: rgba(5, 217, 232, 0.24);
+            --tooltip-arrow-bg: #07141a;
+        }
+
+        .stat-tooltip--speed {
+            --tooltip-accent: #c084fc;
+            --tooltip-border: rgba(168, 85, 247, 0.76);
+            --tooltip-glow: rgba(168, 85, 247, 0.26);
+            --tooltip-arrow-bg: #130d1c;
+        }
+
+        .stat-tooltip--access {
+            --tooltip-accent: #fbbf24;
+            --tooltip-border: rgba(251, 191, 36, 0.76);
+            --tooltip-glow: rgba(251, 191, 36, 0.24);
+            --tooltip-arrow-bg: #181306;
+        }
+
+        @media (max-width: 640px) {
+            .stat-tooltip {
+                width: min(360px, calc(100vw - 72px));
+                padding: 13px 14px;
+                font-size: 11px;
+            }
+        }
+
+        /* Glassmorphism HUD */
+        .cyber-glass {
+            background: rgba(15, 15, 23, 0.75);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 0, 85, 0.3);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            height: 6px;
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #07070a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #ff0055;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #ff2a6d;
+        }
+
+        /* Glitch Keyframes */
+        @keyframes glitch-anim {
+            0% { transform: translate(0); }
+            20% { transform: translate(-2px, 2px); }
+            40% { transform: translate(-2px, -2px); }
+            60% { transform: translate(2px, 2px); }
+            80% { transform: translate(2px, -2px); }
+            100% { transform: translate(0); }
+        }
+        .glitch-hover:hover {
+            animation: glitch-anim 0.2s infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen relative bg-cyber-black text-gray-100 flex flex-col justify-between selection:bg-cyber-red selection:text-white">
+
+    <!-- Scanline Overlay -->
+    <div class="fixed inset-0 scanlines background-scanlines"></div>
+
+    <!-- Background Animated Canvas -->
+    <canvas id="bgCanvas" class="fixed inset-0 z-0 pointer-events-none opacity-40"></canvas>
+
+    <!-- Header / HUD Navbar -->
+    <header class="relative z-30 border-b border-cyber-red/30 bg-cyber-dark/80 backdrop-blur-md px-4 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center space-x-3">
+            <!-- Cyberpunk Return / Back Button -->
+            <button onclick="handleReturn()" class="px-3 py-1.5 rounded border border-cyber-red/60 bg-cyber-red/10 hover:bg-cyber-red/30 text-cyber-red hover:text-white font-mono text-xs font-bold tracking-wider transition-all duration-200 flex items-center gap-2 group shadow-[0_0_10px_rgba(255,0,85,0.2)] hover:shadow-[0_0_15px_rgba(255,0,85,0.6)] active:scale-95">
+                <i class="fa-solid fa-chevron-left transition-transform duration-200 group-hover:-translate-x-1"></i>
+                <span>[ BACK ]</span>
+            </button>
+
+            <div class="w-10 h-10 rounded bg-cyber-red/20 border border-cyber-red flex items-center justify-center text-cyber-red shadow-[0_0_10px_#ff0055]">
+                <i class="fa-solid fa-microchip text-xl"></i>
+            </div>
+            <div>
+                <h1 class="font-orbitron font-black text-xl lg:text-2xl tracking-wider text-white flex items-center gap-2">
+                    CYBER<span class="text-cyber-red neon-text-red">DECK</span>
+                    <span class="text-xs font-mono px-2 py-0.5 rounded bg-cyber-red/20 border border-cyber-red/40 text-cyber-red">v2.077</span>
+                </h1>
+                <p class="text-xs font-mono text-gray-400">TACTICAL CARDS IDENTIFIER SYSTEM</p>
+            </div>
+        </div>
+
+        <!-- Controls Header -->
+        <div class="flex items-center space-x-4 font-mono text-xs">
+            <div class="hidden sm:flex items-center space-x-2 text-gray-400">
+                <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                <span>DATABASE: ACCESS_GRANTED</span>
+            </div>
+            
+            <!-- Sound FX Toggle Button -->
+            <button id="soundToggleBtn" onclick="toggleAudio()" class="px-3 py-1.5 rounded border border-cyber-red/50 bg-cyber-red/10 hover:bg-cyber-red/30 text-cyber-red hover:text-white transition flex items-center gap-2">
+                <i id="soundIcon" class="fa-solid fa-volume-high"></i>
+                <span id="soundLabel">AUDIO: ON</span>
+            </button>
+
+            <!-- Random Card Button -->
+            <button onclick="selectRandomCard()" class="px-3 py-1.5 rounded border border-cyan-500/50 bg-cyan-500/10 hover:bg-cyan-500/30 text-cyan-400 hover:text-white transition flex items-center gap-2">
+                <i class="fa-solid fa-dice"></i>
+                <span>RANDOM</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="relative z-10 flex-grow container mx-auto px-4 py-6 flex flex-col justify-between gap-6 bg-grid">
+        
+        <!-- Top Section: Main Display & Info HUD (Top-Aligned Split Grid) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            
+            <!-- Left Side: Interactive 3D Main Card View (5 Cols, Top-Aligned) -->
+            <div class="lg:col-span-5 flex flex-col items-center justify-start perspective-1000">
+                <!-- Card Container with Tilt -->
+                <div id="mainCardContainer" class="card-inner relative w-72 sm:w-80 h-[460px] sm:h-[490px] rounded-2xl p-4 bg-cyber-card border-2 border-cyber-red/60 neon-glow-box flex flex-col justify-between select-none cursor-grab active:cursor-grabbing">
+                    
+                    <!-- Futuristic Corners -->
+                    <div class="absolute -top-1 -left-1 z-30 w-4 h-4 border-t-2 border-l-2 border-white"></div>
+                    <div class="absolute -top-1 -right-1 z-30 w-4 h-4 border-t-2 border-r-2 border-white"></div>
+                    <div class="absolute -bottom-1 -left-1 z-30 w-4 h-4 border-b-2 border-l-2 border-white"></div>
+                    <div class="absolute -bottom-1 -right-1 z-30 w-4 h-4 border-b-2 border-r-2 border-white"></div>
+
+                    <!-- Holographic Scan Overlay -->
+                    <div class="absolute inset-0 rounded-2xl bg-gradient-to-tr from-cyber-red/10 via-transparent to-cyan-500/10 pointer-events-none"></div>
+
+                    <!-- Full Card Artwork -->
+                    <img
+                        id="cardArtwork"
+                        class="card-artwork"
+                        alt=""
+                        aria-hidden="true"
+                        draggable="false"
+                    >
+
+                    <!-- Card Top Info -->
+                    <div class="card-hud flex justify-between items-start z-10">
+                        <div class="flex flex-col items-center">
+                            <span id="cardTopRank" class="font-orbitron font-black text-3xl sm:text-4xl leading-none text-white neon-text-red">A</span>
+                            <span id="cardTopSuitIcon" class="text-2xl text-cyber-red mt-1"><i class="fa-solid fa-spade"></i></span>
+                        </div>
+                        <div class="text-right font-mono text-[10px] text-cyber-red/80 tracking-widest border border-cyber-red/30 px-2 py-0.5 rounded bg-black/40">
+                            CLASS: <span id="cardClassBadge">VANGUARD</span>
+                        </div>
+                    </div>
+
+                    <!-- Card Central Vector Artwork -->
+                    <div class="card-hud relative z-10 flex-grow flex flex-col items-center justify-center my-3 border border-cyber-red/20 rounded-xl bg-cyber-black/70 overflow-hidden group">
+                        <!-- Hologram Grid lines in center -->
+                        <div class="absolute inset-0 bg-grid opacity-30"></div>
+                        
+                        <!-- Main Suit Dynamic Vector Graphic -->
+                        <div id="cardMainGraphic" class="relative z-10 text-7xl sm:text-8xl text-cyber-red filter drop-shadow-[0_0_20px_rgba(255,0,85,0.8)] transition-transform duration-300 transform group-hover:scale-110">
+                            <i class="fa-solid fa-spade"></i>
+                        </div>
+
+                        <!-- Card Code Label -->
+                        <div class="absolute bottom-2 font-mono text-[11px] text-gray-400 bg-black/70 px-3 py-0.5 rounded-full border border-cyber-red/30">
+                            <span id="cardSerialNo">SYS-♠-001</span>
+                        </div>
+                    </div>
+
+                    <!-- Card Bottom Info (Inverted) -->
+                    <div class="card-hud flex justify-between items-end z-10 transform rotate-180">
+                        <div class="flex flex-col items-center">
+                            <span id="cardBottomRank" class="font-orbitron font-black text-3xl sm:text-4xl leading-none text-white neon-text-red">A</span>
+                            <span id="cardBottomSuitIcon" class="text-2xl text-cyber-red mt-1"><i class="fa-solid fa-spade"></i></span>
+                        </div>
+                        <div class="font-mono text-[9px] text-gray-400">
+                            SEC_LEVEL: RED
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interaction Hint -->
+                <p class="font-mono text-xs text-gray-400 mt-3 flex items-center gap-2">
+                    <i class="fa-solid fa-hand-pointer text-cyber-red"></i> MOVE CURSOR OVER CARD FOR 3D HUD TILT
+                </p>
+            </div>
+
+            <!-- Right Side: Card Introduction & Intelligence Panel (7 Cols, Top-Aligned) -->
+            <div class="lg:col-span-7 flex flex-col gap-4">
+                
+                <!-- Main Cyber Glass Panel -->
+                <div class="cyber-glass rounded-2xl p-6 relative overflow-visible">
+                    <!-- Tech Header Line -->
+                    <div class="flex items-center justify-between border-b border-cyber-red/30 pb-3 mb-4">
+                        <div>
+                            <div class="font-mono text-xs text-cyber-red tracking-widest flex items-center gap-2">
+                                <span class="w-2 h-2 bg-cyber-red rounded-full animate-pulse"></span>
+                                DATA_CARD FILE: <span id="cardIDText" lang="en" translate="no" class="notranslate">#01_ACE_SPADES</span>
+                            </div>
+                            <h2 id="cardTitle" class="font-orbitron font-black text-2xl sm:text-3xl text-white tracking-wide mt-1">
+                                ACE OF SPADES
+                            </h2>
+                            <h3 id="cardSubtitle" class="font-mono text-sm text-cyan-400">Cyber Vanguard Primus</h3>
+                        </div>
+                        
+                        <!-- Rarity / Tier Badge -->
+                        <div class="text-right">
+                            <span id="cardRarityBadge" class="inline-block font-orbitron font-bold text-xs px-3 py-1 rounded bg-cyber-red/20 border border-cyber-red text-cyber-red tracking-wider shadow-[0_0_10px_rgba(255,0,85,0.4)]">
+                                S-TIER / MYTHIC
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Cyber Lore Description -->
+                    <div class="mb-5">
+                        <h4 class="font-mono text-xs text-gray-400 mb-1 tracking-wider uppercase flex items-center gap-2">
+                            <i class="fa-solid fa-terminal text-cyber-red"></i> Tactical Intelligence / Lore
+                        </h4>
+                        <p id="cardLore" class="text-sm leading-relaxed text-gray-300 bg-cyber-black/50 p-3.5 rounded-lg border border-white/5 font-sans">
+                            The Ace of Spades represents the tip of the neural spear. Equipped with quantum decryption matrix modules, this unit penetrates high-security corporate ICE within milliseconds. Revered in Neo-Tokyo's underground as the apex deck operator.
+                        </p>
+                    </div>
+
+                    <!-- Dynamic Attribute Bars -->
+                    <div id="statsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
+                        <!-- Stat 1: Combat Power -->
+                        <div id="statPowerCard" class="bg-cyber-black/40 p-3 rounded-lg border border-cyber-red/20">
+                            <div class="flex justify-between text-xs font-mono mb-1">
+                                <div id="statPowerTrigger" class="stat-label-trigger">
+                                    <span id="statPowerLabel" class="text-gray-300">NEURAL ATTACK POWER</span>
+                                    <span id="statPowerTooltip" class="stat-tooltip stat-tooltip--power" role="tooltip"></span>
+                                </div>
+                                <span id="statPowerValue" class="text-cyber-red font-bold">99 / 100</span>
+                            </div>
+                            <div class="w-full h-2 bg-gray-900 rounded-full overflow-hidden border border-cyber-red/30">
+                                <div id="statPowerBar" class="h-full bg-gradient-to-r from-cyber-red to-cyber-neonRed transition-all duration-500" style="width: 99%"></div>
+                            </div>
+                        </div>
+
+                        <!-- Stat 2: Defense / ICE Wall -->
+                        <div id="statDefenseCard" class="bg-cyber-black/40 p-3 rounded-lg border border-cyber-red/20">
+                            <div class="flex justify-between text-xs font-mono mb-1">
+                                <div id="statDefenseTrigger" class="stat-label-trigger">
+                                    <span id="statDefenseLabel" class="text-gray-300">CYBER ICE DEFENSE</span>
+                                    <span id="statDefenseTooltip" class="stat-tooltip stat-tooltip--defense" role="tooltip"></span>
+                                </div>
+                                <span id="statDefenseValue" class="text-cyan-400 font-bold">88 / 100</span>
+                            </div>
+                            <div class="w-full h-2 bg-gray-900 rounded-full overflow-hidden border border-cyan-500/30">
+                                <div id="statDefenseBar" class="h-full bg-gradient-to-r from-cyan-600 to-cyan-400 transition-all duration-500" style="width: 88%"></div>
+                            </div>
+                        </div>
+
+                        <!-- Stat 3: Processing Speed -->
+                        <div id="statSpeedCard" class="bg-cyber-black/40 p-3 rounded-lg border border-cyber-red/20">
+                            <div class="flex justify-between text-xs font-mono mb-1">
+                                <div id="statSpeedTrigger" class="stat-label-trigger">
+                                    <span id="statSpeedLabel" class="text-gray-300">OVERCLOCK FREQUENCY</span>
+                                    <span id="statSpeedTooltip" class="stat-tooltip stat-tooltip--speed" role="tooltip"></span>
+                                </div>
+                                <span id="statSpeedValue" class="text-purple-400 font-bold">95 GHZ</span>
+                            </div>
+                            <div class="w-full h-2 bg-gray-900 rounded-full overflow-hidden border border-purple-500/30">
+                                <div id="statSpeedBar" class="h-full bg-gradient-to-r from-purple-700 to-purple-400 transition-all duration-500" style="width: 95%"></div>
+                            </div>
+                        </div>
+
+                        <!-- Stat 4: Hacker Access Level -->
+                        <div id="statAccessCard" class="bg-cyber-black/40 p-3 rounded-lg border border-cyber-red/20">
+                            <div class="flex justify-between text-xs font-mono mb-1">
+                                <div id="statAccessTrigger" class="stat-label-trigger">
+                                    <span id="statAccessLabel" class="text-gray-300">NET RUNNER CLEARANCE</span>
+                                    <span id="statAccessTooltip" class="stat-tooltip stat-tooltip--access" role="tooltip"></span>
+                                </div>
+                                <span id="statAccessValue" class="text-amber-400 font-bold">LEVEL 5 [MAX]</span>
+                            </div>
+                            <div class="w-full h-2 bg-gray-900 rounded-full overflow-hidden border border-amber-500/30">
+                                <div id="statAccessBar" class="h-full bg-gradient-to-r from-amber-600 to-amber-400 transition-all duration-500" style="width: 100%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Cyberware Equipment / Special Perks Tag Grid -->
+                    <div>
+                        <h4 class="font-mono text-xs text-gray-400 mb-2 tracking-wider uppercase">AUGMENTATIONS & PERKS</h4>
+                        <div id="perksContainer" class="flex flex-wrap gap-2">
+                            <!-- Injected dynamically -->
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Bottom Section: Filter Controls & Card Thumbnail Deck Gallery -->
+        <div class="flex flex-col gap-3">
+            
+            <!-- Gallery Bar Header & Suit Filter Tabs -->
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-3 border-b border-cyber-red/30 pb-2">
+                <div class="flex items-center gap-2 font-orbitron text-sm font-bold tracking-wider text-white">
+                    <i class="fa-solid fa-layer-group text-cyber-red"></i>
+                    <span id="galleryTitle">DECK ARCHIVE GALLERY</span>
+                    <span id="galleryCount" class="font-mono text-xs text-gray-400 font-normal">(16 CARDS)</span>
+                </div>
+
+                <!-- Suit Filter Buttons -->
+                <div id="galleryFilters" class="flex items-center gap-1.5 sm:gap-2 font-mono text-xs">
+                    <button onclick="filterCards('ALL')" id="filterBtn-ALL" class="filter-btn active px-3 py-1 rounded border border-cyber-red bg-cyber-red text-white transition font-bold">
+                        ALL
+                    </button>
+                    <button onclick="filterCards('SPADES')" id="filterBtn-SPADES" class="filter-btn px-3 py-1 rounded border border-cyber-red/40 bg-cyber-dark text-gray-300 hover:border-cyber-red hover:text-white transition">
+                        ♠ SPADES
+                    </button>
+                    <button onclick="filterCards('HEARTS')" id="filterBtn-HEARTS" class="filter-btn px-3 py-1 rounded border border-cyber-red/40 bg-cyber-dark text-gray-300 hover:border-cyber-red hover:text-white transition">
+                        ♥ HEARTS
+                    </button>
+                    <button onclick="filterCards('DIAMONDS')" id="filterBtn-DIAMONDS" class="filter-btn px-3 py-1 rounded border border-cyber-red/40 bg-cyber-dark text-gray-300 hover:border-cyber-red hover:text-white transition">
+                        ♦ DIAMONDS
+                    </button>
+                    <button onclick="filterCards('CLUBS')" id="filterBtn-CLUBS" class="filter-btn px-3 py-1 rounded border border-cyber-red/40 bg-cyber-dark text-gray-300 hover:border-cyber-red hover:text-white transition">
+                        ♣ CLUBS
+                    </button>
+                </div>
+            </div>
+
+            <!-- Horizontal Scroll Deck Thumbnails Carousel -->
+            <div id="deckThumbnails" class="flex gap-4 overflow-x-auto py-3 px-1">
+                <!-- Dynamic Thumbnail Cards Rendered Here -->
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Full-size preview for the six book spreads. -->
+    <div id="bookPreview" class="book-preview" role="dialog" aria-modal="true" aria-labelledby="bookPreviewCaption" hidden>
+        <button type="button" id="bookPreviewClose" class="book-preview__close" aria-label="关闭预览">
+            &times;
+        </button>
+        <button type="button" id="bookPreviewPrev" class="book-preview__nav book-preview__nav--prev" aria-label="上一张图片">&lsaquo;</button>
+        <img id="bookPreviewImage" class="book-preview__img" alt="书籍内页大图">
+        <button type="button" id="bookPreviewNext" class="book-preview__nav book-preview__nav--next" aria-label="下一张图片">&rsaquo;</button>
+        <div id="bookPreviewCaption" class="book-preview__caption" aria-live="polite" aria-atomic="true">BOOK SPREAD 01 / 06</div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="relative z-30 border-t border-cyber-red/20 bg-cyber-dark/80 px-4 py-2 font-mono text-xs text-center text-gray-400 flex flex-wrap justify-between items-center">
+        <div>
+            CYBERPUNK CARD ENGINE // <span class="text-cyber-red">RED_LINE PROTOCOL</span>
+        </div>
+        <div>
+            SYSTEM STATUS: <span class="text-emerald-400">OPERATIONAL</span>
+        </div>
+    </footer>
+
+    <!-- JavaScript Data & Interactivity -->
+    <script>
+        /* Card Data Database */
+        const pokerDeck = [
+            // Spades
+            {
+                id: "♠-A",
+                suit: "SPADES",
+                rank: "A",
+                title: "ACE OF SPADES",
+                subtitle: "Cyber Vanguard Primus",
+                class: "VANGUARD",
+                serial: "SYS-♠-001",
+                iconClass: "fa-spade",
+                rarity: "S-TIER / MYTHIC",
+                lore: "The Ace of Spades represents the tip of the neural spear. Equipped with quantum decryption matrix modules, this unit penetrates high-security corporate ICE within milliseconds. Revered in Neo-Tokyo's underground as the apex deck operator.",
+                power: 99,
+                defense: 88,
+                speed: 95,
+                access: "LEVEL 5 [MAX]",
+                accessPercent: 100,
+                perks: ["Quantum Decrypt", "Neural Blast", "Zero-Trace Protocol", "Sub-space Overclock"]
+            },
+            {
+                id: "♠-K",
+                suit: "SPADES",
+                rank: "K",
+                title: "KING OF SPADES",
+                subtitle: "High Executioner Borg",
+                class: "EXECUTIONER",
+                serial: "SYS-♠-013",
+                iconClass: "fa-spade",
+                rarity: "LEGENDARY",
+                lore: "Fully mechanical cyber-lord built with military Titanium exoskeleton. Commands autonomous attack drones and fires high-density kinetic plasma salvos. Rule through tactical superiority.",
+                power: 95,
+                defense: 94,
+                speed: 78,
+                access: "LEVEL 4",
+                accessPercent: 80,
+                perks: ["Kinetic Shield", "Orbital Strike", "Armor Hardening"]
+            },
+            {
+                id: "♠-Q",
+                suit: "SPADES",
+                rank: "Q",
+                title: "QUEEN OF SPADES",
+                subtitle: "Ghost Net Matrix Matriarch",
+                class: "NETRUNNER",
+                serial: "SYS-♠-012",
+                iconClass: "fa-spade",
+                rarity: "LEGENDARY",
+                lore: "Mastermind of the digital slipstream. Capable of projecting holographic decoys while simultaneously wiping server logs across three continents.",
+                power: 90,
+                defense: 85,
+                speed: 98,
+                access: "LEVEL 5 [MAX]",
+                accessPercent: 100,
+                perks: ["Holo-Decoy", "Memory Wipe", "Phantom Drift"]
+            },
+            {
+                id: "♠-J",
+                suit: "SPADES",
+                rank: "J",
+                title: "JACK OF SPADES",
+                subtitle: "Infiltration Blade Specialist",
+                class: "INFILTRATOR",
+                serial: "SYS-♠-011",
+                iconClass: "fa-spade",
+                rarity: "EPIC",
+                lore: "Silent operative with optical camouflage skin weave and dual vibro-katanas. Specializes in extraction missions inside guarded mega-corp towers.",
+                power: 87,
+                defense: 72,
+                speed: 96,
+                access: "LEVEL 3",
+                accessPercent: 60,
+                perks: ["Camo Cloak", "Vibro Blade", "Thermal Vision"]
+            },
+
+            // Hearts
+            {
+                id: "♥-A",
+                suit: "HEARTS",
+                rank: "A",
+                title: "ACE OF HEARTS",
+                subtitle: "Neon Sovereign Pulse",
+                class: "COMMANDER",
+                serial: "SYS-♥-001",
+                iconClass: "fa-heart",
+                rarity: "S-TIER / MYTHIC",
+                lore: "The beating heart of the syndicate rebel movement. Radiates an EMP field that paralyzes enemy chrome while invigorating ally nanite repair units.",
+                power: 94,
+                defense: 91,
+                speed: 90,
+                access: "LEVEL 5 [MAX]",
+                accessPercent: 100,
+                perks: ["EMP Pulse", "Nanite Regen", "Syndicate Rally", "Overdrive Heart"]
+            },
+            {
+                id: "♥-K",
+                suit: "HEARTS",
+                rank: "K",
+                title: "KING OF HEARTS",
+                subtitle: "Corpo Syndicate Overlord",
+                class: "OVERLORD",
+                serial: "SYS-♥-013",
+                iconClass: "fa-heart",
+                rarity: "LEGENDARY",
+                lore: "Controlling media networks and black-market organ tech. He trades in biometric keys and encrypted mind-backup chips.",
+                power: 92,
+                defense: 89,
+                speed: 82,
+                access: "LEVEL 4",
+                accessPercent: 80,
+                perks: ["Bio-Bribe", "Mind Back-up", "Blackout"]
+            },
+            {
+                id: "♥-Q",
+                suit: "HEARTS",
+                rank: "Q",
+                title: "QUEEN OF HEARTS",
+                subtitle: "Siren Siren-Siren Bio-Hacker",
+                class: "BIO-HACKER",
+                serial: "SYS-♥-012",
+                iconClass: "fa-heart",
+                rarity: "LEGENDARY",
+                lore: "Uses acoustic frequencies and synthetic pheromone implants to disrupt enemy squad coordination and rewrite synthetic brain chips.",
+                power: 88,
+                defense: 80,
+                speed: 92,
+                access: "LEVEL 4",
+                accessPercent: 80,
+                perks: ["Sonic Siren", "Brain Hijack", "Neuro-Toxin"]
+            },
+            {
+                id: "♥-J",
+                suit: "HEARTS",
+                rank: "J",
+                title: "JACK OF HEARTS",
+                subtitle: "Street Medic Combat Doc",
+                class: "MEDIC",
+                serial: "SYS-♥-011",
+                iconClass: "fa-heart",
+                rarity: "RARE",
+                lore: "Underground surgeon equipped with field defibrillators and automated suture guns. Keeps the crew alive in intense firefights.",
+                power: 76,
+                defense: 86,
+                speed: 88,
+                access: "LEVEL 3",
+                accessPercent: 60,
+                perks: ["Defib Pulse", "Adrenaline Shot", "Armor Patch"]
+            },
+
+            // Diamonds
+            {
+                id: "♦-A",
+                suit: "DIAMONDS",
+                rank: "A",
+                title: "ACE OF DIAMONDS",
+                subtitle: "Prism Core Data Vault",
+                class: "ARCHITECT",
+                serial: "SYS-♦-001",
+                iconClass: "fa-gem",
+                rarity: "S-TIER / MYTHIC",
+                lore: "Forged from ultra-hard crystalline data clusters. Contains the master encryption keys to the global cryptocurrency reserve.",
+                power: 96,
+                defense: 99,
+                speed: 85,
+                access: "LEVEL 5 [MAX]",
+                accessPercent: 100,
+                perks: ["Prism Barrier", "Crypto Drain", "Refract Armor", "Data Lock"]
+            },
+            {
+                id: "♦-K",
+                suit: "DIAMONDS",
+                rank: "K",
+                title: "KING OF DIAMONDS",
+                subtitle: "Cyber Financial Tycoon",
+                class: "FINANCIER",
+                serial: "SYS-♦-013",
+                iconClass: "fa-gem",
+                rarity: "LEGENDARY",
+                lore: "Monopolizes orbit-satellite communication relays. Funding private mercenary forces to defend high-density data servers.",
+                power: 89,
+                defense: 95,
+                speed: 79,
+                access: "LEVEL 4",
+                accessPercent: 80,
+                perks: ["Mercenary Call", "Satellite Beam", "Vault Shield"]
+            },
+            {
+                id: "♦-Q",
+                suit: "DIAMONDS",
+                rank: "Q",
+                title: "QUEEN OF DIAMONDS",
+                subtitle: "Laser Grid Enforcer",
+                class: "ENFORCER",
+                serial: "SYS-♦-012",
+                iconClass: "fa-gem",
+                rarity: "LEGENDARY",
+                lore: "Deploys targeted razor laser grids. Capable of slicing incoming missiles and disarming hostiles before contact.",
+                power: 91,
+                defense: 90,
+                speed: 93,
+                access: "LEVEL 4",
+                accessPercent: 80,
+                perks: ["Laser Grid", "Precision Cut", "Photon Shield"]
+            },
+            {
+                id: "♦-J",
+                suit: "DIAMONDS",
+                rank: "J",
+                title: "JACK OF DIAMONDS",
+                subtitle: "Tech Weapons Supplier",
+                class: "SUPPLIER",
+                serial: "SYS-♦-011",
+                iconClass: "fa-gem",
+                rarity: "EPIC",
+                lore: "Custom firearm tuner specializing in smart-tracking rifles and plasma battery cells for heavy assault weapons.",
+                power: 84,
+                defense: 78,
+                speed: 85,
+                access: "LEVEL 3",
+                accessPercent: 60,
+                perks: ["Smart Ammo", "Plasma Battery", "Weapon Tune"]
+            },
+
+            // Clubs
+            {
+                id: "♣-A",
+                suit: "CLUBS",
+                rank: "A",
+                title: "ACE OF CLUBS",
+                subtitle: "Heavy Disruptor Dreadnought",
+                class: "DREADNOUGHT",
+                serial: "SYS-♣-001",
+                iconClass: "fa-clover",
+                rarity: "S-TIER / MYTHIC",
+                lore: "A walking fortress of raw cybernetic force. Equipped with dual particle cannons and heavy reactive blast shielding.",
+                power: 100,
+                defense: 97,
+                speed: 70,
+                access: "LEVEL 5 [MAX]",
+                accessPercent: 100,
+                perks: ["Particle Cannon", "Blast Shield", "Siege Overdrive", "Ground Slam"]
+            },
+            {
+                id: "♣-K",
+                suit: "CLUBS",
+                rank: "K",
+                title: "KING OF CLUBS",
+                subtitle: "Borg Warlord General",
+                class: "WARLORD",
+                serial: "SYS-♣-013",
+                iconClass: "fa-clover",
+                rarity: "LEGENDARY",
+                lore: "Ruler of the outer badlands. Reconstructed with sub-dermal armor plates and heavy artillery arm mounts.",
+                power: 97,
+                defense: 93,
+                speed: 72,
+                access: "LEVEL 4",
+                accessPercent: 80,
+                perks: ["Heavy Artillery", "Sub-dermal Armor", "War Cry"]
+            },
+            {
+                id: "♣-Q",
+                suit: "CLUBS",
+                rank: "Q",
+                title: "QUEEN OF CLUBS",
+                subtitle: "Heavy Demolition Expert",
+                class: "DEMO-SPECIALIST",
+                serial: "SYS-♣-012",
+                iconClass: "fa-clover",
+                rarity: "EPIC",
+                lore: "Architect of destruction. Specializes in seismic micro-charges designed to collapse corporate skyscraper foundations.",
+                power: 93,
+                defense: 81,
+                speed: 87,
+                access: "LEVEL 4",
+                accessPercent: 80,
+                perks: ["Seismic Charge", "C4 Surge", "Blast Goggles"]
+            },
+            {
+                id: "♣-J",
+                suit: "CLUBS",
+                rank: "J",
+                title: "JACK OF CLUBS",
+                subtitle: "Cyber Street Enforcer",
+                class: "BRAWLER",
+                serial: "SYS-♣-011",
+                iconClass: "fa-clover",
+                rarity: "RARE",
+                lore: "Brawler enhanced with hydraulic power fists. Capable of punching straight through solid blast doors.",
+                power: 86,
+                defense: 83,
+                speed: 80,
+                access: "LEVEL 2",
+                accessPercent: 40,
+                perks: ["Power Fist", "Door Breaker", "Stun Knuckles"]
+            }
+        ];
+
+        /* 为扇形牌组中的 2-10 补齐同风格档案，确保任意牌面都能打开详情。 */
+        function addMissingArchiveCards() {
+            const numberedRanks = ['2', '3', '4', '5', '6', '7', '8', '9', '10'];
+            const suits = [
+                { name: 'SPADES', iconClass: 'fa-spade', codename: 'SPEAR', color: 'white' },
+                { name: 'HEARTS', iconClass: 'fa-heart', codename: 'PULSE', color: 'red' },
+                { name: 'DIAMONDS', iconClass: 'fa-gem', codename: 'PRISM', color: 'red' },
+                { name: 'CLUBS', iconClass: 'fa-clover', codename: 'CORE', color: 'white' }
+            ];
+
+            suits.forEach((suit) => {
+                numberedRanks.forEach((rank) => {
+                    if (pokerDeck.some(card => card.rank === rank && card.suit === suit.name)) {
+                        return;
+                    }
+
+                    const rankValue = Number(rank);
+                    const power = 58 + rankValue * 3;
+                    const defense = 54 + rankValue * 3;
+                    const speed = 92 - rankValue;
+
+                    pokerDeck.push({
+                        id: `${suit.name}-${rank}`,
+                        suit: suit.name,
+                        rank,
+                        title: `${rank} OF ${suit.name}`,
+                        subtitle: `Neural ${suit.codename} Operative`,
+                        class: rankValue >= 9 ? 'ELITE AGENT' : 'TACTICAL AGENT',
+                        serial: `SYS-${rank}-${String(suit.name).slice(0, 1)}`,
+                        iconClass: suit.iconClass,
+                        rarity: rankValue >= 9 ? 'RARE' : 'UNCOMMON',
+                        lore: `Encrypted archive unit ${rank}${suit.codename} from the ${suit.name.toLowerCase()} tactical division. Its neural routing core stores adaptive combat telemetry and a proximity-triggered cyber pulse.`,
+                        power,
+                        defense,
+                        speed,
+                        access: `LEVEL ${Math.max(2, Math.ceil(rankValue / 2))}`,
+                        accessPercent: Math.min(100, 30 + rankValue * 7),
+                        perks: [
+                            `${suit.codename} Link`,
+                            rankValue >= 8 ? 'Neural Barrage' : 'Adaptive Shield',
+                            rankValue >= 6 ? 'Signal Ghost' : 'Quick Hack'
+                        ]
+                    });
+                });
+            });
+        }
+
+        addMissingArchiveCards();
+
+        const fanCardArtwork = {
+            '2-DIAMONDS': 'assets/cards/logo.webp',
+            '3-HEARTS': 'assets/cards/illustration.webp',
+            '10-CLUBS': 'assets/cards/poster.webp',
+            '4-CLUBS': 'assets/cards/interface.webp',
+            '5-SPADES': 'assets/cards/visual.webp',
+            '9-SPADES': 'assets/cards/graphic.webp',
+            '6-SPADES': 'assets/cards/postcard.webp',
+            '9-DIAMONDS': 'assets/cards/book.webp'
+        };
+
+        const showcaseRandomKeys = [
+            '10-CLUBS',
+            '2-DIAMONDS',
+            '9-DIAMONDS',
+            '4-CLUBS',
+            '5-SPADES',
+            '6-SPADES',
+            '3-HEARTS',
+            '9-SPADES'
+        ];
+
+        const defaultStatLabels = {
+            power: 'NEURAL ATTACK POWER',
+            defense: 'CYBER ICE DEFENSE',
+            speed: 'OVERCLOCK FREQUENCY',
+            access: 'NET RUNNER CLEARANCE'
+        };
+
+        pokerDeck.forEach(card => {
+            card.artwork = fanCardArtwork[`${card.rank}-${card.suit}`] || '';
+        });
+
+        const logoDesignCard = pokerDeck.find(card => card.rank === '9' && card.suit === 'SPADES');
+        if (logoDesignCard) {
+            logoDesignCard.fileLabel = 'Graphic Design';
+            logoDesignCard.title = '平面设计';
+            logoDesignCard.lore = '剪纸民俗、赣州文旅、敦煌壁画、二十四节气系列海报，以多样国风手法，活化传统与地域文化';
+            logoDesignCard.statLabels = {
+                power: '剪纸魅力▪纸上舞蹈',
+                defense: '宋韵虔城▪橙香赣南',
+                speed: '丝路流光▪飞天逐梦',
+                access: '四时物候'
+            };
+            logoDesignCard.statDetails = {
+                power: [
+                    { label: '（一）作品名称：', text: '剪纸魅力·纸上舞蹈——非遗剪纸海报设计' },
+                    { label: '创作主题：', text: '中国非遗剪纸文化传播' },
+                    { label: '内容设定：', text: '以中国地图为载体，融入十二生肖、地标建筑等剪纸元素，展现剪纸民俗魅力' },
+                    { label: '视觉风格：', text: '红白色传统剪纸风，简约喜庆，国风平面版式' },
+                    { label: '设计亮点：', text: '地图轮廓承载剪纸纹样，结合传统与现代意象，文字与图形呼应' },
+                    { label: '创作目的：', text: '宣传剪纸非遗，弘扬传统民间剪纸艺术' }
+                ],
+                defense: [
+                    { label: '（二）作品名称：', text: '宋韵虔城·橙香赣南——城市文旅海报设计' },
+                    { label: '创作主题：', text: '赣州城市文旅与地域文化宣传' },
+                    { label: '内容设定：', text: '以赣南脐橙、客家佳酿为载体，融入赣州地标线稿建筑' },
+                    { label: '视觉风格：', text: '国风线描插画，柔和渐变底色，简约雅致' },
+                    { label: '设计亮点：', text: '器物轮廓内嵌套城市古迹，谐音文案烘托地域特色' },
+                    { label: '创作目的：', text: '展现赣州客家、红色文化，推广地方风物与城市魅力' }
+                ],
+                speed: [
+                    { label: '（三）作品名称：', text: '丝路流光·飞天逐梦——敦煌文化海报设计' },
+                    { label: '创作主题：', text: '敦煌壁画与飞天文化传播' },
+                    { label: '内容设定：', text: '以敦煌飞天形象为主视觉，搭配敦煌文化介绍文字、祥云纹样' },
+                    { label: '视觉风格：', text: '复古国风，壁画质感，图文叠透版式' },
+                    { label: '设计亮点：', text: '大字叠加人物插画，虚实穿插，营造穿越千年的氛围感' },
+                    { label: '创作目的：', text: '展现敦煌艺术魅力，传承丝路传统文化' }
+                ],
+                access: [
+                    { label: '（四）作品名称：', text: '四时物候——立春、立冬、芒种节气海报设计' },
+                    { label: '创作主题：', text: '二十四节气传统文化科普' },
+                    { label: '内容设定：', text: '选取立春、芒种、立冬三个节气，搭配时令风物、民俗饮食与农事场景' },
+                    { label: '视觉风格：', text: '扁平化卡通插画，清新柔和配色，国风图文排版' },
+                    { label: '设计亮点：', text: '拆解节气汉字融入画面，分层叙事，把物候习俗可视化' },
+                    { label: '创作目的：', text: '传递节气文化，让大众感受传统农耕时序之美' }
+                ]
+            };
+        }
+
+        const flowerPatternDetail = [
+            { label: '作品名称：', text: '纹梦流芳·十二花神纹样系列海报' },
+            { label: '创作主题：', text: '提取十二花神花卉意象，结合传统对称纹样，传承中式纹样美学。' },
+            { label: '内容设定：', text: '十二张系列海报，每张对应一种花神，采用中心对称式团花构图，搭配题字。' },
+            { label: '视觉风格：', text: '新中式装饰纹样，黑底衬托粉青渐变柔色，精致典雅。' },
+            { label: '设计亮点：', text: '对称团花结构，传统纹样现代化转译，色彩通透，系列感统一。' },
+            { label: '创作目的：', text: '活化传统花神纹样，以现代平面设计展现东方花卉文化。' }
+        ];
+
+        const posterDesignCard = pokerDeck.find(card => card.rank === '10' && card.suit === 'CLUBS');
+        if (posterDesignCard) {
+            posterDesignCard.fileLabel = 'Poster Design';
+            posterDesignCard.title = '海报设计';
+            posterDesignCard.lore = '非遗云肩纹样再设计，对称构图，花卉卷草元素，保留刺绣美感，探索传统纹样现代转化';
+            posterDesignCard.statLabels = {
+                ...defaultStatLabels,
+                power: '云肩戴花初香晚'
+            };
+            posterDesignCard.visibleStats = ['power'];
+            posterDesignCard.statDetails = {
+                power: flowerPatternDetail
+            };
+        }
+
+        const postcardDesignCard = pokerDeck.find(card => card.rank === '6' && card.suit === 'SPADES');
+        if (postcardDesignCard) {
+            postcardDesignCard.fileLabel = 'Postcard Design';
+            postcardDesignCard.title = '明信片设计';
+            postcardDesignCard.lore = '云肩蝴蝶文创明信片，融合云肩结构与蝴蝶造型，繁花流苏纹样，非遗纹样文旅伴手礼设计';
+            postcardDesignCard.statLabels = {
+                ...defaultStatLabels,
+                defense: '云肩戴花初香晚'
+            };
+            postcardDesignCard.visibleStats = ['defense'];
+            postcardDesignCard.statDetails = {
+                defense: flowerPatternDetail
+            };
+        }
+
+        const illustrationDesignCard = pokerDeck.find(card => card.rank === '3' && card.suit === 'HEARTS');
+        if (illustrationDesignCard) {
+            illustrationDesignCard.fileLabel = 'Illustration Design';
+            illustrationDesignCard.title = '插画设计';
+            illustrationDesignCard.lore = '包含AD的特有元素，从中挖掘特有元素，并用插画形式表现出来';
+            illustrationDesignCard.statLabels = {
+                ...defaultStatLabels,
+                access: '娃哈哈AD钙奶系列插画'
+            };
+            illustrationDesignCard.accessMode = 'percent';
+            illustrationDesignCard.visibleStats = ['access'];
+            illustrationDesignCard.statDetails = {
+                access: [
+                    { label: '作品名称：', text: '娃哈哈AD钙奶系列插画' },
+                    { label: '创作主题：', text: '以AD钙奶为载体，结合果蔬、奶牛元素，表现清甜治愈的童年感。' },
+                    { label: '内容设定：', text: '三幅插画，分别搭配草莓、桃子、奶牛花草组合，配有标语。' },
+                    { label: '视觉风格：', text: '清新卡通平涂插画，色彩鲜亮柔和。' },
+                    { label: '设计亮点：', text: '把瓶子当作花器，创意融合饮品与自然元素，氛围感强。' },
+                    { label: '创作目的：', text: '唤醒怀旧情绪，传递清甜可爱的品牌感受。' }
+                ]
+            };
+        }
+
+        const interfaceDesignCard = pokerDeck.find(card => card.rank === '4' && card.suit === 'CLUBS');
+        if (interfaceDesignCard) {
+            interfaceDesignCard.fileLabel = 'Interface Design';
+            interfaceDesignCard.title = '界面设计';
+            interfaceDesignCard.lore = '涵盖待办清单、青年旅行、鹦鹉科普三款小程序界面，柔和几何图形，风格简约，兼顾功能与趣味';
+            interfaceDesignCard.statLabels = {
+                ...defaultStatLabels,
+                defense: 'Flash bird!闪了',
+                access: '羽艺parrotpedia'
+            };
+            interfaceDesignCard.accessMode = 'percent';
+            interfaceDesignCard.visibleStats = ['defense', 'access'];
+            interfaceDesignCard.statDetails = {
+                defense: [
+                    { label: '（二）作品名称：', text: 'Flashbird!闪了' },
+                    { label: '创作主题：', text: '面向大学生的轻量化特种兵旅行工具' },
+                    { label: '内容设定：', text: '包含行程、找搭子、攻略、特惠、个人中心五大模块，' },
+                    { label: '视觉风格：', text: '高饱和马卡龙撞色，圆润卡片、粗黑描边，活泼童趣的Y2K轻复古' },
+                    { label: '设计亮点：', text: '模块分区清晰，功能入口直观，贴合学生审美，行程自带预算、打卡清单' },
+                    { label: '创作目的：', text: '解决学生短途旅行规划难、找不到同行伙伴、不知道优惠渠道的痛点' }
+                ],
+                access: [
+                    { label: '（一）作品名称：', text: '羽艺parrotpedia' },
+                    { label: '创作主题：', text: '鹦鹉饲养科普陪伴APP设计' },
+                    { label: '内容设定：', text: '面向养鸟爱好者，提供相应的喂养指南记录等功能，同时包含合规饲养指引。' },
+                    { label: '视觉风格：', text: '暖奶黄+橘橙主色调，手绘卡通鹦鹉插画，圆角柔和卡片，轻治愈扁平化。' },
+                    { label: '设计亮点：', text: 'AI叫声翻译读懂鹦鹉情绪；区分免办证/需标识品种，重视合规；分阶段饲养手册' },
+                    { label: '创作目的：', text: '降低鹦鹉饲养门槛，帮助饲主科学养鸟，读懂爱鸟需求。' }
+                ]
+            };
+        }
+
+        const brandLogoCard = pokerDeck.find(card => card.rank === '2' && card.suit === 'DIAMONDS');
+        if (brandLogoCard) {
+            brandLogoCard.fileLabel = 'Logo Design';
+            brandLogoCard.title = '标志设计';
+            brandLogoCard.lore = '包含长江索道和母婴品牌两组标志，提取自然与地域元素，造型简洁，适配不同品牌调性';
+            brandLogoCard.statLabels = {
+                ...defaultStatLabels,
+                power: '长江索道品牌IP文创设计',
+                defense: '中亿孕婴品牌视觉与包装设计'
+            };
+            brandLogoCard.visibleStats = ['power', 'defense'];
+            brandLogoCard.statDetails = {
+                power: [
+                    { label: '（一）作品名称：', text: '长江索道品牌IP文创设计' },
+                    { label: '创作主题：', text: '以重庆长江索道为核心，结合山城地标，展现重庆江城地域文化。' },
+                    { label: '内容设定：', text: '包含品牌LOGO、标准色、地标辅助图形、主题海报，以及明信片、帆布包等文创应用。' },
+                    { label: '视觉风格：', text: '简约扁平矢量风，红、橙、白配色，单色剪影勾勒建筑轮廓。' },
+                    { label: '设计亮点：', text: 'LOGO融合索道轿厢与长江曲线；地标辅助图形延展性强，适配多种文创载体。' },
+                    { label: '创作目的：', text: '打造长江索道文旅IP，塑造城市视觉名片，传播重庆山城文化。' }
+                ],
+                defense: [
+                    { label: '（二）作品名称：', text: '中亿孕婴品牌视觉与包装设计' },
+                    { label: '创作主题：', text: '以熊猫、竹笋为元素，打造温和自然的孕婴品牌视觉形象。' },
+                    { label: '内容设定：', text: '包含品牌LOGO、标准色、竹笋辅助纹样、表情包IP形象、手提袋包装。' },
+                    { label: '视觉风格：', text: '卡通简约扁平风，柔和马卡龙配色，清新柔和。' },
+                    { label: '设计亮点：', text: '熊猫IP形象亲切可爱，竹笋纹样统一延展，适配孕婴产品包装。' },
+                    { label: '创作目的：', text: '塑造亲和自然的品牌气质，拉近和宝妈群体的距离，提升品牌辨识度。' }
+                ]
+            };
+        }
+
+        const visualizationDesignCard = pokerDeck.find(card => card.rank === '5' && card.suit === 'SPADES');
+        if (visualizationDesignCard) {
+            visualizationDesignCard.fileLabel = 'Visual Design';
+            visualizationDesignCard.title = '可视化设计';
+            visualizationDesignCard.lore = '制茶工序、十二花神两组信息可视化，国风线描叙事，把传统工艺与纹样转化为易懂的视觉画面';
+            visualizationDesignCard.statLabels = {
+                ...defaultStatLabels,
+                power: '西湖龙井信息可视化设计',
+                defense: '十二花神·纹梦流芳'
+            };
+            visualizationDesignCard.visibleStats = ['power', 'defense'];
+            visualizationDesignCard.statDetails = {
+                power: [
+                    { label: '（一）作品名称：', text: '西湖龙井信息可视化设计' },
+                    { label: '创作主题：', text: '西湖龙井茶文化科普' },
+                    { label: '内容设定：', text: '梳理龙井历史、产区、品种、炒制工艺、冲泡品鉴、功效禁忌等知识' },
+                    { label: '视觉风格：', text: '清新国风，低饱和豆绿，线性手绘插画' },
+                    { label: '设计亮点：', text: '模块化信息布局，地图、环形图、流程图直观呈现茶文化体系' },
+                    { label: '创作目的：', text: '用可视化形式普及西湖龙井知识，传承传统茶文化' }
+                ],
+                defense: [
+                    { label: '（二）作品名称：', text: '十二花神·纹梦流芳——云肩主题信息可视化' },
+                    { label: '创作主题：', text: '传统云肩与十二花神纹样文化' },
+                    { label: '内容设定：', text: '解析云肩起源、纹样结构、花神寓意，配套文创衍生设计' },
+                    { label: '视觉风格：', text: '新中式典雅风，暗底搭配粉青渐变传统纹样' },
+                    { label: '设计亮点：', text: '对称繁复的云肩纹样重构，搭配线稿拆解、AR交互二维码、文创落地展示' },
+                    { label: '创作目的：', text: '活化云肩非遗纹样，让传统花神服饰文化被当代看见' }
+                ]
+            };
+        }
+
+        const bookDesignCard = pokerDeck.find(card => card.rank === '9' && card.suit === 'DIAMONDS');
+        if (bookDesignCard) {
+            bookDesignCard.fileLabel = 'Book Design';
+            bookDesignCard.title = '书籍设计';
+            bookDesignCard.lore = '重庆自然人文主题书籍封面，书本喻甜品盒，童趣插画，寓意阅读治愈有趣，风格活泼';
+            bookDesignCard.statLabels = {
+                ...defaultStatLabels,
+                speed: '山城风物'
+            };
+            bookDesignCard.speedMode = 'percent';
+            bookDesignCard.visibleStats = ['speed'];
+            bookDesignCard.statDetails = {
+                speed: [
+                    { label: '作品名称：', text: '山城风物——重庆自然风貌书籍设计' },
+                    { label: '创作主题：', text: '重庆自然文旅风光书籍版式编排' },
+                    { label: '内容设定：', text: '选取重庆著名自然和人文等景点，图文结合介绍风光与人文' },
+                    { label: '视觉风格：', text: '简约清新画册风，图文分栏排版，低饱和配色' },
+                    { label: '设计亮点：', text: '图片框式构图，图文错落排布，统一视觉标识，阅读节奏舒适' },
+                    { label: '创作目的：', text: '展现重庆多样山水地貌，推广本地文旅资源。' }
+                ]
+            };
+        }
+
+        const bookSpreadPages = [
+            { src: 'assets/book-gallery/book-07.jpg', label: 'BOOK SPREAD 01' },
+            { src: 'assets/book-gallery/book-08.jpg', label: 'BOOK SPREAD 02' },
+            { src: 'assets/book-gallery/book-09.jpg', label: 'BOOK SPREAD 03' },
+            { src: 'assets/book-gallery/book-10.jpg', label: 'BOOK SPREAD 04' },
+            { src: 'assets/book-gallery/book-11.jpg', label: 'BOOK SPREAD 05' },
+            { src: 'assets/book-gallery/book-12.jpg', label: 'BOOK SPREAD 06' }
+        ];
+
+        const postcardPages = Array.from({ length: 12 }, (_, index) => {
+            const page = String(index + 1).padStart(2, '0');
+            return {
+                src: `assets/postcard-gallery/postcard-${page}.jpg`,
+                label: `POSTCARD ${page}`
+            };
+        });
+
+        const posterPages = [
+            { name: '芙蓉花', slug: 'furong' },
+            { name: '桂花', slug: 'guihua' },
+            { name: '荷花', slug: 'hehua' },
+            { name: '菊花', slug: 'juhua' },
+            { name: '梅花', slug: 'meihua' },
+            { name: '牡丹', slug: 'mudan' },
+            { name: '山茶花', slug: 'shancha' },
+            { name: '石榴花', slug: 'shiliu' },
+            { name: '水仙花', slug: 'shuixian' },
+            { name: '桃花', slug: 'taohua' },
+            { name: '杏花', slug: 'xinghua' },
+            { name: '玉簪花', slug: 'yuzan' }
+        ].map((poster, index) => ({
+            ...poster,
+            src: `assets/flowers/thumbs/${poster.slug}.jpg`,
+            full: `assets/flowers/full/${poster.slug}.jpg`,
+            label: `FLOWER POSTER ${String(index + 1).padStart(2, '0')}`
+        }));
+
+        const illustrationPages = Array.from({ length: 3 }, (_, index) => {
+            const page = String(index + 1).padStart(2, '0');
+            return {
+                src: `assets/illustration-gallery/thumbs/illustration-${page}.jpg`,
+                full: `assets/illustration-gallery/full/illustration-${page}.jpg`,
+                label: `ILLUSTRATION ${page}`
+            };
+        });
+
+        const changjiangLogoPages = [
+            {
+                name: '标志',
+                caption: '长江索道 · 标志',
+                src: 'assets/logo-gallery/thumbs/changjiang-01-logo.png',
+                full: 'assets/logo-gallery/full/changjiang-01-logo.png',
+                label: 'CHANGJIANG LOGO'
+            },
+            {
+                name: '标准色',
+                caption: '长江索道 · 标准色',
+                src: 'assets/logo-gallery/thumbs/changjiang-02-standard-colors.png',
+                full: 'assets/logo-gallery/full/changjiang-02-standard-colors.png',
+                label: 'CHANGJIANG STANDARD COLORS'
+            },
+            {
+                name: '辅助色',
+                caption: '长江索道 · 辅助色',
+                src: 'assets/logo-gallery/thumbs/changjiang-03-secondary-colors.png',
+                full: 'assets/logo-gallery/full/changjiang-03-secondary-colors.png',
+                label: 'CHANGJIANG SECONDARY COLORS'
+            },
+            {
+                name: '辅助图形',
+                caption: '长江索道 · 辅助图形',
+                src: 'assets/logo-gallery/thumbs/changjiang-04-auxiliary-graphic.png',
+                full: 'assets/logo-gallery/full/changjiang-04-auxiliary-graphic.png',
+                label: 'CHANGJIANG AUXILIARY GRAPHIC'
+            },
+            {
+                name: '样机',
+                caption: '长江索道 · 样机',
+                src: 'assets/logo-gallery/thumbs/changjiang-05-mockup.png',
+                full: 'assets/logo-gallery/full/changjiang-05-mockup.png',
+                label: 'CHANGJIANG MOCKUP'
+            }
+        ];
+
+        const zhongyiLogoPages = [
+            {
+                name: '标志',
+                caption: '中亿孕婴 · 标志',
+                src: 'assets/logo-gallery/thumbs/zhongyi-01-logo.png',
+                full: 'assets/logo-gallery/full/zhongyi-01-logo.png',
+                label: 'ZHONGYI LOGO'
+            },
+            {
+                name: '标准色',
+                caption: '中亿孕婴 · 标准色',
+                src: 'assets/logo-gallery/thumbs/zhongyi-02-standard-colors.png',
+                full: 'assets/logo-gallery/full/zhongyi-02-standard-colors.png',
+                label: 'ZHONGYI COLOR SYSTEM'
+            },
+            {
+                name: '辅助图形',
+                caption: '中亿孕婴 · 辅助图形',
+                src: 'assets/logo-gallery/thumbs/zhongyi-03-auxiliary-graphic.png',
+                full: 'assets/logo-gallery/full/zhongyi-03-auxiliary-graphic.png',
+                label: 'ZHONGYI AUXILIARY GRAPHIC'
+            },
+            {
+                name: '辅助颜色',
+                caption: '中亿孕婴 · 辅助颜色',
+                src: 'assets/logo-gallery/thumbs/zhongyi-04-secondary-colors.png',
+                full: 'assets/logo-gallery/full/zhongyi-04-secondary-colors.png',
+                label: 'ZHONGYI SECONDARY COLORS'
+            },
+            {
+                name: '样机',
+                caption: '中亿孕婴 · 样机',
+                src: 'assets/logo-gallery/thumbs/zhongyi-05-mockup.png',
+                full: 'assets/logo-gallery/full/zhongyi-05-mockup.png',
+                label: 'ZHONGYI MOCKUP'
+            }
+        ];
+
+        const logoGalleryGroups = [
+            {
+                title: '长江索道',
+                subtitle: 'YANGTZE RIVER CABLEWAY',
+                pages: changjiangLogoPages
+            },
+            {
+                title: '中亿孕婴',
+                subtitle: 'ZHONG YI BABY',
+                pages: zhongyiLogoPages
+            }
+        ];
+
+        function makeGraphicPage(groupTitle, name, slug) {
+            return {
+                name,
+                caption: `${groupTitle} · ${name}`,
+                src: `assets/graphic-gallery/thumbs/${slug}.jpg`,
+                full: `assets/graphic-gallery/full/${slug}.jpg`,
+                label: name
+            };
+        }
+
+        const paperCutPages = [
+            makeGraphicPage('剪纸艺术', '剪纸魅力', 'paper-charm-01'),
+            makeGraphicPage('剪纸艺术', '纸上舞蹈', 'paper-dance-02')
+        ];
+
+        const ganzhouPages = [
+            makeGraphicPage('赣州城市海报', '脐橙', 'ganzhou-orange-01'),
+            makeGraphicPage('赣州城市海报', '章贡酒', 'ganzhou-wine-02')
+        ];
+
+        const dunhuangPages = [
+            makeGraphicPage('敦煌文化海报', '梦回敦煌', 'dunhuang-series-01'),
+            makeGraphicPage('敦煌文化海报', '寻梦敦煌', 'dunhuang-gemini-02')
+        ];
+
+        const solarTermPages = [
+            makeGraphicPage('二十四节气', '立春', 'solar-lichun-01'),
+            makeGraphicPage('二十四节气', '立冬', 'solar-lidong-02'),
+            makeGraphicPage('二十四节气', '芒种', 'solar-mangzhong-03')
+        ];
+
+        const graphicGalleryGroups = [
+            {
+                title: '剪纸艺术',
+                subtitle: 'PAPER CUTTING SERIES',
+                pages: paperCutPages
+            },
+            {
+                title: '赣州城市海报',
+                subtitle: 'GANZHOU CITY POSTERS',
+                pages: ganzhouPages
+            },
+            {
+                title: '敦煌文化海报',
+                subtitle: 'DUNHUANG CULTURE SERIES',
+                pages: dunhuangPages
+            },
+            {
+                title: '二十四节气',
+                subtitle: 'SOLAR TERMS SERIES',
+                pages: solarTermPages
+            }
+        ];
+
+        function makeInterfacePage(groupTitle, name, slug) {
+            return {
+                name,
+                caption: `${groupTitle} · ${name}`,
+                src: `assets/interface-gallery/thumbs/${slug}.png`,
+                full: `assets/interface-gallery/full/${slug}.png`,
+                label: name
+            };
+        }
+
+        const parrotInterfacePages = [
+            makeInterfacePage('羽艺鹦鹉 App', '欢迎页', 'animal-01'),
+            makeInterfacePage('羽艺鹦鹉 App', '首页', 'animal-02'),
+            makeInterfacePage('羽艺鹦鹉 App', '品种图鉴', 'animal-03'),
+            makeInterfacePage('羽艺鹦鹉 App', '叫声翻译', 'animal-04'),
+            makeInterfacePage('羽艺鹦鹉 App', '饲养指南', 'animal-05'),
+            makeInterfacePage('羽艺鹦鹉 App', '我的主页', 'animal-06')
+        ];
+
+        const travelInterfacePages = [
+            makeInterfacePage('Flash bird 旅游 App', '首页', 'travel-01'),
+            makeInterfacePage('Flash bird 旅游 App', '我的行程', 'travel-02'),
+            makeInterfacePage('Flash bird 旅游 App', '旅搭子社区', 'travel-03'),
+            makeInterfacePage('Flash bird 旅游 App', '攻略知识库', 'travel-04'),
+            makeInterfacePage('Flash bird 旅游 App', '青年特惠', 'travel-05'),
+            makeInterfacePage('Flash bird 旅游 App', '个人主页', 'travel-06')
+        ];
+
+        const interfaceGalleryGroups = [
+            {
+                title: '羽艺鹦鹉 App',
+                subtitle: 'PARROTPEDIA INTERFACE',
+                columns: 6,
+                pages: parrotInterfacePages
+            },
+            {
+                title: 'Flash bird 旅游 App',
+                subtitle: 'TRAVEL APP INTERFACE',
+                columns: 6,
+                pages: travelInterfacePages
+            }
+        ];
+
+        const visualPages = Array.from({ length: 5 }, (_, index) => {
+            const page = String(index + 1).padStart(2, '0');
+            return {
+                src: `assets/visual-gallery/visual-${page}.jpg`,
+                label: `VISUAL PROJECT ${page}`
+            };
+        });
+
+        const cardGalleries = {
+            book: {
+                key: 'book',
+                pages: bookSpreadPages,
+                title: 'BOOK ARCHIVE GALLERY',
+                containerClass: 'book-spread-gallery',
+                countLabel: '6 PAGES',
+                metaLabel: '内页',
+                altLabel: '书籍内页',
+                width: 1600,
+                height: 1135
+            },
+            postcard: {
+                key: 'postcard',
+                pages: postcardPages,
+                title: 'POSTCARD ARCHIVE GALLERY',
+                containerClass: 'postcard-gallery',
+                countLabel: '12 POSTCARDS',
+                metaLabel: '作品',
+                altLabel: '明信片作品',
+                width: 900,
+                height: 1237
+            },
+            poster: {
+                key: 'poster',
+                pages: posterPages,
+                title: 'POSTER ARCHIVE GALLERY',
+                containerClass: 'poster-gallery',
+                countLabel: '12 POSTERS',
+                metaLabel: '海报',
+                altLabel: '花神海报',
+                width: 480,
+                height: 679
+            },
+            illustration: {
+                key: 'illustration',
+                pages: illustrationPages,
+                title: 'ILLUSTRATION ARCHIVE GALLERY',
+                containerClass: 'illustration-gallery',
+                countLabel: '3 WORKS',
+                metaLabel: '插画',
+                altLabel: '插画作品',
+                width: 480,
+                height: 677
+            },
+            logo: {
+                key: 'logo',
+                pages: logoGalleryGroups.flatMap(group => group.pages),
+                groups: logoGalleryGroups,
+                title: 'LOGO ARCHIVE GALLERY',
+                containerClass: 'logo-gallery',
+                countLabel: '10 ASSETS',
+                metaLabel: '作品',
+                altLabel: '标志设计',
+                width: 800,
+                height: 600
+            },
+            graphic: {
+                key: 'graphic',
+                pages: graphicGalleryGroups.flatMap(group => group.pages),
+                groups: graphicGalleryGroups,
+                title: 'GRAPHIC ARCHIVE GALLERY',
+                containerClass: 'graphic-gallery',
+                countLabel: '9 WORKS',
+                metaLabel: '作品',
+                altLabel: '平面设计',
+                width: 480,
+                height: 679
+            },
+            interface: {
+                key: 'interface',
+                pages: interfaceGalleryGroups.flatMap(group => group.pages),
+                groups: interfaceGalleryGroups,
+                title: 'INTERFACE ARCHIVE GALLERY',
+                containerClass: 'interface-gallery',
+                countLabel: '12 SCREENS',
+                metaLabel: '界面',
+                altLabel: '界面设计',
+                width: 390,
+                height: 844
+            },
+            visual: {
+                key: 'visual',
+                pages: visualPages,
+                title: 'VISUALIZATION ARCHIVE GALLERY',
+                containerClass: 'visual-gallery',
+                countLabel: '5 PROJECTS',
+                metaLabel: '作品',
+                altLabel: '可视化作品',
+                width: 1400,
+                height: 2400
+            }
+        };
+
+        /* State Variables */
+        let currentCardIndex = 0;
+        let currentFilter = 'ALL';
+        let audioEnabled = true;
+        let audioCtx = null;
+
+        /* Sound Generator Utility (Web Audio API) */
+        function playBeep(freq = 440, type = 'sine', duration = 0.08) {
+            if (!audioEnabled) return;
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch(e) {
+                // Audio context block safety fallback
+            }
+        }
+
+        function toggleAudio() {
+            audioEnabled = !audioEnabled;
+            const soundIcon = document.getElementById('soundIcon');
+            const soundLabel = document.getElementById('soundLabel');
+            if (audioEnabled) {
+                soundIcon.className = "fa-solid fa-volume-high";
+                soundLabel.innerText = "AUDIO: ON";
+                playBeep(880, 'triangle', 0.1);
+            } else {
+                soundIcon.className = "fa-solid fa-volume-xmark";
+                soundLabel.innerText = "AUDIO: OFF";
+            }
+        }
+
+        function getCardGallery(card) {
+            if (!card) return null;
+            if (card.rank === '9' && card.suit === 'DIAMONDS') return cardGalleries.book;
+            if (card.rank === '6' && card.suit === 'SPADES') return cardGalleries.postcard;
+            if (card.rank === '5' && card.suit === 'SPADES') return cardGalleries.visual;
+            if (card.rank === '10' && card.suit === 'CLUBS') return cardGalleries.poster;
+            if (card.rank === '3' && card.suit === 'HEARTS') return cardGalleries.illustration;
+            if (card.rank === '2' && card.suit === 'DIAMONDS') return cardGalleries.logo;
+            if (card.rank === '9' && card.suit === 'SPADES') return cardGalleries.graphic;
+            if (card.rank === '4' && card.suit === 'CLUBS') return cardGalleries.interface;
+            return null;
+        }
+
+        let activePreviewGallery = null;
+        let activePreviewIndex = 0;
+
+        function renderActiveGalleryPreview() {
+            if (!activePreviewGallery) return;
+
+            const page = activePreviewGallery.pages[activePreviewIndex];
+            if (!page) return;
+
+            const previewImage = document.getElementById('bookPreviewImage');
+            previewImage.src = page.full || page.src;
+            previewImage.alt = page.caption ? `${page.caption}大图` : page.name ? `${page.name}大图` : `${activePreviewGallery.altLabel}大图`;
+            previewImage.style.background = activePreviewGallery.key === 'logo' ? '#f5f5f5' : '';
+            previewImage.style.padding = activePreviewGallery.key === 'logo' ? '18px' : '';
+            document.getElementById('bookPreviewCaption').innerText = `${page.caption || page.name || page.label} / ${String(activePreviewGallery.pages.length).padStart(2, '0')}`;
+        }
+
+        function openGalleryPreview(index, gallery) {
+            if (!gallery.pages[index]) return;
+
+            activePreviewGallery = gallery;
+            activePreviewIndex = index;
+            renderActiveGalleryPreview();
+
+            const preview = document.getElementById('bookPreview');
+            preview.hidden = false;
+            document.body.style.overflow = 'hidden';
+            playBeep(720, 'sine', 0.07);
+            document.getElementById('bookPreviewClose').focus();
+        }
+
+        function stepGalleryPreview(direction) {
+            if (!activePreviewGallery || activePreviewGallery.pages.length < 2) return;
+
+            activePreviewIndex = (
+                activePreviewIndex + direction + activePreviewGallery.pages.length
+            ) % activePreviewGallery.pages.length;
+            renderActiveGalleryPreview();
+            playBeep(520, 'sine', 0.05);
+        }
+
+        function closeGalleryPreview() {
+            const preview = document.getElementById('bookPreview');
+            if (preview.hidden) return;
+            preview.hidden = true;
+            document.body.style.overflow = '';
+            activePreviewGallery = null;
+        }
+
+        function renderImageGallery(container, gallery) {
+            gallery.pages.forEach((page, index) => {
+                const pageNumber = String(index + 1).padStart(2, '0');
+                const itemLabel = page.name || pageNumber;
+                const cardEl = document.createElement('button');
+                cardEl.type = 'button';
+                cardEl.className = 'book-spread-card';
+                cardEl.setAttribute('aria-label', `放大查看${gallery.altLabel} ${itemLabel}`);
+
+                const image = document.createElement('img');
+                image.className = 'book-spread-card__image';
+                image.src = page.src;
+                image.alt = `${gallery.altLabel} ${itemLabel}`;
+                image.width = gallery.width;
+                image.height = gallery.height;
+                image.loading = 'lazy';
+                image.decoding = 'async';
+
+                const meta = document.createElement('div');
+                meta.className = 'book-spread-card__meta';
+                meta.innerHTML = `<span>${gallery.metaLabel} ${itemLabel}</span><span>VIEW ↗</span>`;
+
+                cardEl.appendChild(image);
+                cardEl.appendChild(meta);
+                cardEl.addEventListener('click', () => openGalleryPreview(index, gallery));
+                container.appendChild(cardEl);
+            });
+        }
+
+        function renderGroupedGallery(container, gallery) {
+            gallery.groups.forEach((group) => {
+                const section = document.createElement('section');
+                section.className = 'project-gallery-group';
+
+                const header = document.createElement('div');
+                header.className = 'project-gallery-group__header';
+
+                const headingWrap = document.createElement('div');
+                const title = document.createElement('h3');
+                title.className = 'project-gallery-group__title';
+                title.textContent = group.title;
+                const subtitle = document.createElement('p');
+                subtitle.className = 'project-gallery-group__subtitle';
+                subtitle.textContent = group.subtitle;
+                headingWrap.append(title, subtitle);
+
+                const count = document.createElement('span');
+                count.className = 'project-gallery-group__count';
+                count.textContent = `${String(group.pages.length).padStart(2, '0')} ITEMS`;
+
+                const grid = document.createElement('div');
+                grid.className = 'project-gallery-group__grid';
+
+                header.append(headingWrap, count);
+                section.append(header, grid);
+                container.appendChild(section);
+
+                renderImageGallery(grid, {
+                    ...gallery,
+                    pages: group.pages,
+                    altLabel: `${group.title}${gallery.altLabel}`
+                });
+            });
+        }
+
+        /* Render Thumbnail Gallery */
+        function renderThumbnails() {
+            const container = document.getElementById('deckThumbnails');
+            const galleryTitle = document.getElementById('galleryTitle');
+            const galleryFilters = document.getElementById('galleryFilters');
+            const selectedCard = pokerDeck[currentCardIndex];
+            const gallery = getCardGallery(selectedCard);
+
+            container.innerHTML = '';
+            container.classList.toggle('book-spread-gallery', gallery?.key === 'book');
+            container.classList.toggle('postcard-gallery', gallery?.key === 'postcard');
+            container.classList.toggle('poster-gallery', gallery?.key === 'poster');
+            container.classList.toggle('illustration-gallery', gallery?.key === 'illustration');
+            container.classList.toggle('logo-gallery', gallery?.key === 'logo');
+            container.classList.toggle('graphic-gallery', gallery?.key === 'graphic');
+            container.classList.toggle('interface-gallery', gallery?.key === 'interface');
+            container.classList.toggle('visual-gallery', gallery?.key === 'visual');
+            galleryFilters.classList.toggle('hidden', Boolean(gallery));
+
+            if (gallery) {
+                galleryTitle.innerText = gallery.title;
+                document.getElementById('galleryCount').innerText = `(${gallery.countLabel})`;
+                if (gallery.groups) {
+                    renderGroupedGallery(container, gallery);
+                } else {
+                    renderImageGallery(container, gallery);
+                }
+                return;
+            }
+
+            galleryTitle.innerText = 'DECK ARCHIVE GALLERY';
+
+            const filteredCards = pokerDeck.filter(card => {
+                if (currentFilter === 'ALL') return true;
+                return card.suit === currentFilter;
+            });
+
+            document.getElementById('galleryCount').innerText = `(${filteredCards.length} CARDS)`;
+
+            filteredCards.forEach((card) => {
+                const globalIndex = pokerDeck.findIndex(c => c.id === card.id);
+                const isSelected = globalIndex === currentCardIndex;
+
+                const cardEl = document.createElement('div');
+                cardEl.className = `flex-shrink-0 w-24 h-36 rounded-xl border-2 p-2 flex flex-col justify-between cursor-pointer transition-all duration-300 relative group ${
+                    isSelected 
+                        ? 'border-cyber-red bg-cyber-card neon-glow-box scale-105 z-10' 
+                        : 'border-cyber-red/30 bg-cyber-dark/80 hover:border-cyber-red/70 hover:scale-100 opacity-80 hover:opacity-100'
+                }`;
+
+                cardEl.onclick = () => {
+                    selectCard(globalIndex);
+                };
+
+                // Suit Color Logic
+                let suitColorClass = "text-cyber-red";
+                if (card.suit === 'DIAMONDS') suitColorClass = "text-cyan-400";
+                if (card.suit === 'CLUBS') suitColorClass = "text-amber-400";
+
+                cardEl.innerHTML = `
+                    <div class="flex justify-between items-start">
+                        <span class="font-orbitron font-bold text-base text-white">${card.rank}</span>
+                        <span class="${suitColorClass} text-xs"><i class="fa-solid ${card.iconClass}"></i></span>
+                    </div>
+
+                    <div class="text-center text-3xl ${suitColorClass} filter drop-shadow-[0_0_5px_currentColor]">
+                        <i class="fa-solid ${card.iconClass}"></i>
+                    </div>
+
+                    <div class="font-mono text-[9px] text-gray-400 text-center truncate">
+                        ${card.rank} OF ${card.suit}
+                    </div>
+
+                    ${isSelected ? '<div class="absolute -top-1 -right-1 w-3 h-3 bg-cyber-red rounded-full animate-ping"></div>' : ''}
+                `;
+
+                container.appendChild(cardEl);
+            });
+        }
+
+        /* Update Main Card Display and Info */
+        function selectCard(index) {
+            currentCardIndex = index;
+            const card = pokerDeck[index];
+            if (!card) return;
+
+            playBeep(600, 'square', 0.08);
+
+            // Animate card swap
+            const mainContainer = document.getElementById('mainCardContainer');
+            const artwork = document.getElementById('cardArtwork');
+            const hasArtwork = Boolean(card.artwork);
+
+            mainContainer.classList.toggle('has-artwork', hasArtwork);
+            if (hasArtwork) {
+                artwork.src = card.artwork;
+                artwork.alt = `${card.title} 卡牌主图`;
+                artwork.setAttribute('aria-hidden', 'false');
+            } else {
+                artwork.removeAttribute('src');
+                artwork.alt = '';
+                artwork.setAttribute('aria-hidden', 'true');
+            }
+
+            mainContainer.classList.add('scale-95', 'opacity-50');
+            setTimeout(() => {
+                mainContainer.classList.remove('scale-95', 'opacity-50');
+            }, 150);
+
+            // Suit Color Adjustments for Icon & Themes
+            let suitColor = "#ff0055"; // Default red
+            if (card.suit === 'DIAMONDS') suitColor = "#05d9e8";
+            if (card.suit === 'CLUBS') suitColor = "#ffb703";
+
+            // Update Card Visual Elements
+            document.getElementById('cardTopRank').innerText = card.rank;
+            document.getElementById('cardBottomRank').innerText = card.rank;
+
+            const iconHTML = `<i class="fa-solid ${card.iconClass}"></i>`;
+            document.getElementById('cardTopSuitIcon').innerHTML = iconHTML;
+            document.getElementById('cardBottomSuitIcon').innerHTML = iconHTML;
+            document.getElementById('cardMainGraphic').innerHTML = iconHTML;
+
+            // Apply suit dynamic color class
+            document.getElementById('cardTopSuitIcon').style.color = suitColor;
+            document.getElementById('cardBottomSuitIcon').style.color = suitColor;
+            document.getElementById('cardMainGraphic').style.color = suitColor;
+
+            document.getElementById('cardClassBadge').innerText = card.class;
+            document.getElementById('cardSerialNo').innerText = card.serial;
+
+            // Update Intelligence HUD Panel
+            document.getElementById('cardIDText').innerText = card.fileLabel || `#${card.serial}`;
+            document.getElementById('cardTitle').innerText = card.title;
+            document.getElementById('cardSubtitle').innerText = card.subtitle;
+            document.getElementById('cardRarityBadge').innerText = card.rarity;
+            document.getElementById('cardLore').innerText = card.lore;
+
+            // Update Stats & Bars
+            const statLabels = card.statLabels || defaultStatLabels;
+            document.getElementById('statPowerLabel').innerText = statLabels.power;
+            document.getElementById('statDefenseLabel').innerText = statLabels.defense;
+            document.getElementById('statSpeedLabel').innerText = statLabels.speed;
+            document.getElementById('statAccessLabel').innerText = statLabels.access;
+
+            ['statDefenseLabel', 'statAccessLabel'].forEach((labelId) => {
+                const label = document.getElementById(labelId);
+                const keepBrandText = card.rank === '4' && card.suit === 'CLUBS';
+                label.classList.toggle('notranslate', keepBrandText);
+                if (keepBrandText) {
+                    label.setAttribute('translate', 'no');
+                } else {
+                    label.removeAttribute('translate');
+                }
+            });
+
+            const visibleStats = new Set(card.visibleStats || ['power', 'defense', 'speed', 'access']);
+            const statCards = {
+                power: document.getElementById('statPowerCard'),
+                defense: document.getElementById('statDefenseCard'),
+                speed: document.getElementById('statSpeedCard'),
+                access: document.getElementById('statAccessCard')
+            };
+            Object.entries(statCards).forEach(([key, element]) => {
+                element.hidden = !visibleStats.has(key);
+            });
+            document.getElementById('statsGrid').classList.toggle('single-stat', visibleStats.size === 1);
+
+            [
+                ['power', 'statPowerTrigger', 'statPowerTooltip'],
+                ['defense', 'statDefenseTrigger', 'statDefenseTooltip'],
+                ['speed', 'statSpeedTrigger', 'statSpeedTooltip'],
+                ['access', 'statAccessTrigger', 'statAccessTooltip']
+            ].forEach(([key, triggerId, tooltipId]) => {
+                const trigger = document.getElementById(triggerId);
+                const tooltip = document.getElementById(tooltipId);
+                const detail = card.statDetails?.[key];
+
+                if (detail) {
+                    trigger.classList.add('has-detail');
+                    trigger.setAttribute('tabindex', '0');
+                    trigger.setAttribute('aria-describedby', tooltipId);
+                    tooltip.innerHTML = detail
+                        .map(({ label, text }) => `<span class="stat-tooltip__line"><strong>${label}</strong>${text}</span>`)
+                        .join('');
+                } else {
+                    trigger.classList.remove('has-detail');
+                    trigger.removeAttribute('tabindex');
+                    trigger.removeAttribute('aria-describedby');
+                    tooltip.innerHTML = '';
+                }
+            });
+
+            document.getElementById('statPowerValue').innerText = `${card.power} / 100`;
+            document.getElementById('statPowerBar').style.width = `${card.power}%`;
+
+            document.getElementById('statDefenseValue').innerText = `${card.defense} / 100`;
+            document.getElementById('statDefenseBar').style.width = `${card.defense}%`;
+
+            document.getElementById('statSpeedValue').innerText = card.speedMode === 'percent'
+                ? `${card.speed} / 100`
+                : `${card.speed} GHZ`;
+            document.getElementById('statSpeedBar').style.width = `${card.speed}%`;
+
+            document.getElementById('statAccessValue').innerText = card.accessMode === 'percent'
+                ? `${card.accessPercent} / 100`
+                : card.access;
+            document.getElementById('statAccessBar').style.width = `${card.accessPercent}%`;
+
+            // Update Perks Tags
+            const perksContainer = document.getElementById('perksContainer');
+            perksContainer.innerHTML = '';
+            card.perks.forEach(perk => {
+                const tag = document.createElement('span');
+                tag.className = "font-mono text-xs px-2.5 py-1 rounded bg-cyber-red/10 border border-cyber-red/40 text-cyber-red flex items-center gap-1.5";
+                tag.innerHTML = `<i class="fa-solid fa-bolt text-[10px]"></i> ${perk}`;
+                perksContainer.appendChild(tag);
+            });
+
+            renderThumbnails();
+        }
+
+        /* Random Card Selector */
+        function selectRandomCard() {
+            const candidateIndices = showcaseRandomKeys
+                .map((key) => pokerDeck.findIndex((card) => `${card.rank}-${card.suit}` === key))
+                .filter((index) => index >= 0 && index !== currentCardIndex);
+
+            if (candidateIndices.length === 0) return;
+
+            const randomIndex = candidateIndices[Math.floor(Math.random() * candidateIndices.length)];
+            selectCard(randomIndex);
+        }
+
+        /* Return / Back Button Handler */
+        function handleReturn() {
+            playBeep(350, 'sawtooth', 0.12);
+            // Return to the cyber deck landing page instead of resetting the selected card.
+            window.location.href = 'cyber-deck.html';
+        }
+
+        /* Filter Tab Handler */
+        function filterCards(suit) {
+            currentFilter = suit;
+            playBeep(520, 'sine', 0.05);
+
+            // Update Filter Button UI
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('bg-cyber-red', 'text-white', 'font-bold');
+                btn.classList.add('bg-cyber-dark', 'text-gray-300');
+            });
+
+            const activeBtn = document.getElementById(`filterBtn-${suit}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('bg-cyber-dark', 'text-gray-300');
+                activeBtn.classList.add('bg-cyber-red', 'text-white', 'font-bold');
+            }
+
+            renderThumbnails();
+        }
+
+        /* 3D Tilt Effect on Main Card */
+        const cardContainer = document.getElementById('mainCardContainer');
+        cardContainer.addEventListener('mousemove', (e) => {
+            const rect = cardContainer.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            const centerX = rect.width / 2;
+            const centerY = rect.height / 2;
+            
+            const rotateX = ((y - centerY) / centerY) * -15;
+            const rotateY = ((x - centerX) / centerX) * 15;
+
+            cardContainer.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+        });
+
+        cardContainer.addEventListener('mouseleave', () => {
+            cardContainer.style.transform = 'rotateX(0deg) rotateY(0deg)';
+        });
+
+        /* Touch Swipe Support for Main Card */
+        let touchStartX = 0;
+        cardContainer.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        }, {passive: true});
+
+        cardContainer.addEventListener('touchend', (e) => {
+            const touchEndX = e.changedTouches[0].screenX;
+            if (touchEndX < touchStartX - 40) {
+                // Next Card
+                const nextIndex = (currentCardIndex + 1) % pokerDeck.length;
+                selectCard(nextIndex);
+            } else if (touchEndX > touchStartX + 40) {
+                // Prev Card
+                const prevIndex = (currentCardIndex - 1 + pokerDeck.length) % pokerDeck.length;
+                selectCard(prevIndex);
+            }
+        }, {passive: true});
+
+        /* Background Animated Particles (Cyberpunk Matrix Grid effect) */
+        const canvas = document.getElementById('bgCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2 + 0.5;
+                this.speedY = (Math.random() - 0.5) * 0.8;
+                this.speedX = (Math.random() - 0.5) * 0.8;
+                this.color = Math.random() > 0.3 ? 'rgba(255, 0, 85, ' : 'rgba(5, 217, 232, ';
+                this.alpha = Math.random() * 0.6 + 0.2;
+            }
+
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+
+                if (this.x < 0) this.x = canvas.width;
+                if (this.x > canvas.width) this.x = 0;
+                if (this.y < 0) this.y = canvas.height;
+                if (this.y > canvas.height) this.y = 0;
+            }
+
+            draw() {
+                ctx.fillStyle = this.color + this.alpha + ')';
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            const count = Math.floor((canvas.width * canvas.height) / 15000);
+            for (let i = 0; i < count; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animateParticles);
+        }
+
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+            initParticles();
+        });
+
+        function getRequestedDeckIndex() {
+            const params = new URLSearchParams(window.location.search);
+            const requestedRank = params.get('rank');
+            const requestedSuit = params.get('suit')?.toUpperCase();
+
+            if (!requestedRank || !requestedSuit) {
+                return 0;
+            }
+
+            const requestedIndex = pokerDeck.findIndex(
+                card => card.rank === requestedRank && card.suit === requestedSuit
+            );
+            return requestedIndex >= 0 ? requestedIndex : 0;
+        }
+
+        /* Initialize App on Window Load */
+        window.onload = () => {
+            resizeCanvas();
+            initParticles();
+            animateParticles();
+
+            const bookPreview = document.getElementById('bookPreview');
+            document.getElementById('bookPreviewClose').addEventListener('click', closeGalleryPreview);
+            document.getElementById('bookPreviewPrev').addEventListener('click', () => stepGalleryPreview(-1));
+            document.getElementById('bookPreviewNext').addEventListener('click', () => stepGalleryPreview(1));
+            bookPreview.addEventListener('click', (event) => {
+                if (event.target === bookPreview) closeGalleryPreview();
+            });
+            document.addEventListener('keydown', (event) => {
+                if (bookPreview.hidden) return;
+
+                if (event.key === 'Escape') {
+                    closeGalleryPreview();
+                } else if (event.key === 'ArrowLeft') {
+                    event.preventDefault();
+                    stepGalleryPreview(-1);
+                } else if (event.key === 'ArrowRight') {
+                    event.preventDefault();
+                    stepGalleryPreview(1);
+                }
+            });
+
+            // 优先显示扇形牌组中实际点击的那张牌。
+            selectCard(getRequestedDeckIndex());
+        };
+    </script>
+</body>
+</html>

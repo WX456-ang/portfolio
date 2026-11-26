@@ -1,25 +1,12 @@
-/* Renders the hero sequence and the work waterfall from window.PORTFOLIO (data.js). */
+/* Renders the cursor-following image trail on the single-screen portfolio. */
 (function () {
   "use strict";
 
   var data = window.PORTFOLIO;
-  if (!data) {
-    return;
-  }
-
-  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var hero = data.hero || [];
-  var items = data.items || [];
-  var categories = data.categories || [];
-
-  function pad2(value) {
-    return value < 10 ? "0" + value : String(value);
-  }
-
-  /* --------------------------------------------------------- hero: cursor trail */
-
+  var hero = data && data.hero ? data.hero : [];
   var heroSection = document.getElementById("top");
   var trail = document.getElementById("heroTrail");
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var trailCursor = 0;
   var trailAlive = [];
   var lastPoint = null;
@@ -37,7 +24,6 @@
       figure.className += " is-wide";
     }
 
-    // a little scatter keeps consecutive frames from stacking on one line
     var scatter = 26;
     figure.style.left = x + (Math.random() * 2 - 1) * scatter + "px";
     figure.style.top = y + (Math.random() * 2 - 1) * scatter + "px";
@@ -59,7 +45,7 @@
     trail.appendChild(figure);
     trailAlive.push(figure);
 
-    // flush the start styles so the entry transition actually runs
+    // Flush the start styles so the entry transition runs.
     void figure.offsetWidth;
     figure.classList.add("is-in");
     figure.style.transform = settled;
@@ -67,7 +53,8 @@
     window.setTimeout(function () {
       figure.classList.add("is-out");
       figure.style.transform =
-        "translate(-50%, -50%) translate(0px, " + (Math.random() * 22 - 16).toFixed(1) +
+        "translate(-50%, -50%) translate(0px, " +
+        (Math.random() * 22 - 16).toFixed(1) +
         "px) rotate(" + tilt + "deg) scale(1.04)";
       window.setTimeout(function () {
         figure.remove();
@@ -86,348 +73,285 @@
     }
   }
 
-  if (heroSection && trail && hero.length && !reduceMotion) {
-    var minDistance = function () {
-      return Math.max(82, window.innerWidth * 0.065);
-    };
-
-    heroSection.addEventListener(
-      "pointermove",
-      function (event) {
-        if (event.pointerType === "touch") {
-          return;
-        }
-        var rect = heroSection.getBoundingClientRect();
-        var x = event.clientX - rect.left;
-        var y = event.clientY - rect.top;
-        var dx = lastPoint ? x - lastPoint.x : 0;
-        var dy = lastPoint ? y - lastPoint.y : 0;
-        if (lastPoint && Math.hypot(dx, dy) < minDistance()) {
-          return;
-        }
-        lastPoint = { x: x, y: y };
-        spawnTrailImage(x, y, dx, dy);
-      },
-      { passive: true }
-    );
-
-    // touch devices: reveal images while dragging a finger across the hero
-    heroSection.addEventListener(
-      "touchmove",
-      function (event) {
-        var touch = event.touches[0];
-        if (!touch) {
-          return;
-        }
-        var rect = heroSection.getBoundingClientRect();
-        var x = touch.clientX - rect.left;
-        var y = touch.clientY - rect.top;
-        if (lastPoint && Math.hypot(x - lastPoint.x, y - lastPoint.y) < minDistance()) {
-          return;
-        }
-        var dx = lastPoint ? x - lastPoint.x : 0;
-        var dy = lastPoint ? y - lastPoint.y : 0;
-        lastPoint = { x: x, y: y };
-        spawnTrailImage(x, y, dx, dy);
-      },
-      { passive: true }
-    );
-
-    // warm the cache so the first images appear instantly
-    hero.forEach(function (item) {
-      var preload = new Image();
-      preload.src = item.src;
-    });
+  if (!heroSection || !trail || !hero.length || reduceMotion) {
+    return;
   }
 
-  /* ------------------------------------------------------------- waterfall */
-
-  var grid = document.getElementById("grid");
-
-  function buildTile(item, position) {
-    var tile = document.createElement("button");
-    tile.type = "button";
-    tile.className = "tile";
-    tile.dataset.category = item.category;
-    tile.dataset.index = String(position);
-    tile.dataset.ratio = String(item.height / item.width);
-    tile.setAttribute("aria-label", item.project + "，" + item.category + "，查看大图");
-
-    var img = document.createElement("img");
-    img.src = item.src;
-    img.width = item.width;
-    img.height = item.height;
-    img.alt = item.project + " — " + item.subtitle;
-    img.loading = "lazy";
-    img.decoding = "async";
-
-    var meta = document.createElement("span");
-    meta.className = "tile__meta";
-    var name = document.createElement("span");
-    name.className = "tile__name";
-    name.textContent = item.project;
-    var category = document.createElement("span");
-    category.className = "tile__cat";
-    category.textContent = item.category;
-    meta.appendChild(name);
-    meta.appendChild(category);
-
-    tile.appendChild(img);
-    tile.appendChild(meta);
-    tile.addEventListener("click", function () {
-      openLightbox(position);
-    });
-    return tile;
+  function minDistance() {
+    return Math.max(82, window.innerWidth * 0.065);
   }
 
-  var tiles = [];
-  var visible = items.slice();
-  var resizeTimer = null;
-
-  function gridColumnCount() {
-    var width = window.innerWidth;
-    if (width >= 1600) {
-      return 4;
-    }
-    if (width > 1024) {
-      return 3;
-    }
-    return 2;
-  }
-
-  function gridGap() {
-    var value = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--gap"));
-    return isNaN(value) ? 3 : value;
-  }
-
-  /* Row-major masonry: items fill the shortest column in order, so the grid reads
-     left to right, top to bottom instead of stacking down each column. */
-  function layoutGrid() {
-    if (!grid || !tiles.length) {
-      if (grid) {
-        grid.style.height = "0px";
+  heroSection.addEventListener(
+    "pointermove",
+    function (event) {
+      if (event.pointerType === "touch") {
+        return;
       }
-      return;
-    }
-    var gap = gridGap();
-    var columns = gridColumnCount();
-    var available = grid.clientWidth;
-    var columnWidth = (available - gap * (columns - 1)) / columns;
-    var heights = [];
-    var index;
-    for (index = 0; index < columns; index += 1) {
-      heights.push(0);
-    }
-
-    tiles.forEach(function (tile) {
-      var ratio = parseFloat(tile.dataset.ratio) || 1.4;
-      var target = 0;
-      for (var column = 1; column < columns; column += 1) {
-        if (heights[column] < heights[target] - 0.5) {
-          target = column;
-        }
+      var rect = heroSection.getBoundingClientRect();
+      var x = event.clientX - rect.left;
+      var y = event.clientY - rect.top;
+      var dx = lastPoint ? x - lastPoint.x : 0;
+      var dy = lastPoint ? y - lastPoint.y : 0;
+      if (lastPoint && Math.hypot(dx, dy) < minDistance()) {
+        return;
       }
-      tile.style.width = columnWidth + "px";
-      tile.style.left = Math.round(target * (columnWidth + gap)) + "px";
-      tile.style.top = Math.round(heights[target]) + "px";
-      heights[target] += columnWidth * ratio + gap;
-    });
-
-    grid.style.height = Math.ceil(Math.max.apply(null, heights)) + "px";
-  }
-
-  function renderGrid(list) {
-    if (!grid) {
-      return;
-    }
-    grid.textContent = "";
-    tiles = [];
-    list.forEach(function (item) {
-      var tile = buildTile(item, items.indexOf(item));
-      grid.appendChild(tile);
-      tiles.push(tile);
-    });
-    layoutGrid();
-    observeTiles();
-  }
-
-  var observer = null;
-
-  function observeTiles() {
-    if (reduceMotion || !("IntersectionObserver" in window)) {
-      tiles.forEach(function (tile) {
-        tile.classList.add("is-in");
-      });
-      return;
-    }
-    if (!observer) {
-      observer = new IntersectionObserver(
-        function (entries) {
-          entries.forEach(function (entry) {
-            if (entry.isIntersecting) {
-              entry.target.classList.add("is-in");
-              observer.unobserve(entry.target);
-            }
-          });
-        },
-        { rootMargin: "0px 0px -8% 0px", threshold: 0.05 }
-      );
-    }
-    tiles.forEach(function (tile) {
-      observer.observe(tile);
-    });
-  }
-
-  /* ---------------------------------------------------------------- filters */
-
-  var filterBar = document.getElementById("filters");
-
-  function setFilter(name) {
-    visible = name === "__all__" ? items.slice() : items.filter(function (item) {
-      return item.category === name;
-    });
-    renderGrid(visible);
-    Array.prototype.forEach.call(filterBar.querySelectorAll(".filter"), function (button) {
-      button.setAttribute("aria-pressed", button.dataset.category === name ? "true" : "false");
-    });
-  }
-
-  if (filterBar) {
-    var allButton = document.createElement("button");
-    allButton.type = "button";
-    allButton.className = "filter";
-    allButton.dataset.category = "__all__";
-    allButton.textContent = "全部 " + pad2(items.length);
-    allButton.setAttribute("aria-pressed", "true");
-    allButton.addEventListener("click", function () {
-      setFilter("__all__");
-    });
-    filterBar.appendChild(allButton);
-
-    categories.forEach(function (name) {
-      var count = items.filter(function (item) {
-        return item.category === name;
-      }).length;
-      var button = document.createElement("button");
-      button.type = "button";
-      button.className = "filter";
-      button.dataset.category = name;
-      button.textContent = name + " " + pad2(count);
-      button.setAttribute("aria-pressed", "false");
-      button.addEventListener("click", function () {
-        setFilter(name);
-      });
-      filterBar.appendChild(button);
-    });
-  }
-
-  renderGrid(visible);
-
-  window.addEventListener(
-    "resize",
-    function () {
-      if (resizeTimer) {
-        window.clearTimeout(resizeTimer);
-      }
-      resizeTimer = window.setTimeout(layoutGrid, 120);
+      lastPoint = { x: x, y: y };
+      spawnTrailImage(x, y, dx, dy);
     },
     { passive: true }
   );
-  window.addEventListener("load", layoutGrid);
 
-  /* -------------------------------------------------------------- lightbox */
+  heroSection.addEventListener(
+    "touchmove",
+    function (event) {
+      var touch = event.touches[0];
+      if (!touch) {
+        return;
+      }
+      var rect = heroSection.getBoundingClientRect();
+      var x = touch.clientX - rect.left;
+      var y = touch.clientY - rect.top;
+      if (lastPoint && Math.hypot(x - lastPoint.x, y - lastPoint.y) < minDistance()) {
+        return;
+      }
+      var dx = lastPoint ? x - lastPoint.x : 0;
+      var dy = lastPoint ? y - lastPoint.y : 0;
+      lastPoint = { x: x, y: y };
+      spawnTrailImage(x, y, dx, dy);
+    },
+    { passive: true }
+  );
 
-  var lightbox = document.createElement("div");
-  lightbox.className = "lightbox";
-  lightbox.setAttribute("role", "dialog");
-  lightbox.setAttribute("aria-modal", "true");
-  lightbox.setAttribute("aria-label", "作品大图");
-  lightbox.innerHTML =
-    '<div class="lightbox__stage"><img alt=""></div>' +
-    '<div class="lightbox__bar">' +
-    '<span class="lightbox__info"><span class="lightbox__title"></span>' +
-    '<span class="lightbox__sub"></span></span>' +
-    '<span class="lightbox__controls">' +
-    '<button type="button" data-action="prev">← 上一张</button>' +
-    '<button type="button" data-action="next">下一张 →</button>' +
-    "</span></div>" +
-    '<button type="button" class="lightbox__close" data-action="close">关闭 ✕</button>';
-  document.body.appendChild(lightbox);
-
-  var lightboxImage = lightbox.querySelector("img");
-  var lightboxTitle = lightbox.querySelector(".lightbox__title");
-  var lightboxSub = lightbox.querySelector(".lightbox__sub");
-  var lightboxIndex = 0;
-  var lastFocus = null;
-
-  function paintLightbox() {
-    var item = visible[lightboxIndex];
-    if (!item) {
-      return;
-    }
-    lightboxImage.src = item.src;
-    lightboxImage.alt = item.project + " — " + item.subtitle;
-    lightboxTitle.textContent = item.project + "　" + pad2(lightboxIndex + 1) + " / " + pad2(visible.length);
-    lightboxSub.textContent = item.category + " · " + item.subtitle;
-  }
-
-  function openLightbox(position) {
-    lightboxIndex = Math.max(0, Math.min(visible.length - 1, position));
-    paintLightbox();
-    lastFocus = document.activeElement;
-    lightbox.classList.add("is-open");
-    document.body.style.overflow = "hidden";
-    lightbox.querySelector('[data-action="close"]').focus();
-  }
-
-  function closeLightbox() {
-    lightbox.classList.remove("is-open");
-    document.body.style.overflow = "";
-    if (lastFocus && lastFocus.focus) {
-      lastFocus.focus();
-    }
-  }
-
-  function stepLightbox(delta) {
-    if (!visible.length) {
-      return;
-    }
-    lightboxIndex = (lightboxIndex + delta + visible.length) % visible.length;
-    paintLightbox();
-  }
-
-  lightbox.addEventListener("click", function (event) {
-    var action = event.target.getAttribute && event.target.getAttribute("data-action");
-    if (action === "prev") {
-      stepLightbox(-1);
-    } else if (action === "next") {
-      stepLightbox(1);
-    } else if (action === "close" || event.target === lightbox) {
-      closeLightbox();
-    }
+  hero.forEach(function (item) {
+    var preload = new Image();
+    preload.src = item.src;
   });
+})();
 
-  document.addEventListener("keydown", function (event) {
-    if (!lightbox.classList.contains("is-open")) {
-      return;
-    }
-    if (event.key === "Escape") {
-      closeLightbox();
-    } else if (event.key === "ArrowLeft") {
-      stepLightbox(-1);
-    } else if (event.key === "ArrowRight") {
-      stepLightbox(1);
-    }
-  });
+/* Adds the interactive red start control to the left side of the hero. */
+(function () {
+  "use strict";
 
-  /* ----------------------------------------------------------- topbar state */
+  var action = document.getElementById("startExperience");
+  var stage = action && action.querySelector(".hero__start-stage");
+  var button = document.getElementById("startGameBtn");
+  var canvas = document.getElementById("startParticles");
+  var statusText = document.getElementById("startStatusText");
+  var kicker = document.getElementById("startKicker");
+  var label = document.getElementById("startLabel");
 
-  var topbar = document.getElementById("topbar");
-  if (topbar) {
-    var onScroll = function () {
-      topbar.classList.toggle("is-scrolled", window.scrollY > 40);
+  if (!action || !stage || !button || !canvas) {
+    return;
+  }
+
+  var context = canvas.getContext("2d");
+  if (!context) {
+    return;
+  }
+
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var particles = [];
+  var width = 0;
+  var height = 0;
+  var pixelRatio = 1;
+  var animationFrame = 0;
+  var resetTimer = 0;
+
+  function randomBetween(min, max) {
+    return min + Math.random() * (max - min);
+  }
+
+  function makeAmbientParticle() {
+    return {
+      x: Math.random() * width,
+      y: Math.random() * height,
+      vx: randomBetween(-0.12, 0.12),
+      vy: randomBetween(-0.3, -0.1),
+      size: randomBetween(0.65, 1.55),
+      alpha: randomBetween(0.12, 0.44),
+      burst: false,
+      life: 1
     };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
   }
+
+  function seedParticles() {
+    particles = [];
+    var count = Math.max(18, Math.min(38, Math.round(width / 15)));
+
+    for (var index = 0; index < count; index += 1) {
+      particles.push(makeAmbientParticle());
+    }
+  }
+
+  function resizeParticles() {
+    var rect = canvas.getBoundingClientRect();
+    width = Math.max(1, rect.width);
+    height = Math.max(1, rect.height);
+    pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+
+    canvas.width = Math.round(width * pixelRatio);
+    canvas.height = Math.round(height * pixelRatio);
+    context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+    seedParticles();
+  }
+
+  function drawParticles() {
+    context.clearRect(0, 0, width, height);
+
+    for (var index = 0; index < particles.length; index += 1) {
+      var particle = particles[index];
+
+      if (particle.burst) {
+        particle.x += particle.vx;
+        particle.y += particle.vy;
+        particle.vx *= 0.965;
+        particle.vy = particle.vy * 0.965 + 0.018;
+        particle.life -= particle.decay;
+      } else {
+        particle.x += particle.vx;
+        particle.y += particle.vy;
+
+        if (particle.y < -18) {
+          particle.y = height + 18;
+          particle.x = Math.random() * width;
+        }
+        if (particle.x < -18) {
+          particle.x = width + 18;
+        } else if (particle.x > width + 18) {
+          particle.x = -18;
+        }
+      }
+
+      var opacity = particle.burst
+        ? Math.max(0, particle.life) * 0.9
+        : particle.alpha;
+
+      context.beginPath();
+      context.globalAlpha = opacity;
+      context.fillStyle = particle.burst ? "#ff5967" : "#ff2638";
+      context.shadowBlur = particle.burst ? 15 : 7;
+      context.shadowColor = "#ff2638";
+      context.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
+      context.fill();
+    }
+
+    context.globalAlpha = 1;
+    context.shadowBlur = 0;
+
+    particles = particles.filter(function (particle) {
+      return !particle.burst || particle.life > 0;
+    });
+
+    animationFrame = window.requestAnimationFrame(drawParticles);
+  }
+
+  function burstParticles() {
+    var centerX = width / 2;
+    var centerY = height / 2;
+
+    for (var index = 0; index < 46; index += 1) {
+      var angle = Math.random() * Math.PI * 2;
+      var speed = randomBetween(2.2, 7.5);
+      particles.push({
+        x: centerX + randomBetween(-26, 26),
+        y: centerY + randomBetween(-18, 18),
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        size: randomBetween(1.4, 3.4),
+        life: 1,
+        decay: randomBetween(0.018, 0.038),
+        burst: true
+      });
+    }
+  }
+
+  function playStartSound() {
+    var AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) {
+      return;
+    }
+
+    if (!window.portfolioAudioContext) {
+      window.portfolioAudioContext = new AudioContextClass();
+    }
+
+    var audio = window.portfolioAudioContext;
+    if (audio.state === "suspended") {
+      audio.resume();
+    }
+
+    var now = audio.currentTime;
+    var sweep = audio.createOscillator();
+    var sweepGain = audio.createGain();
+    var bass = audio.createOscillator();
+    var bassGain = audio.createGain();
+
+    sweep.type = "sawtooth";
+    sweep.frequency.setValueAtTime(150, now);
+    sweep.frequency.exponentialRampToValueAtTime(980, now + 0.3);
+    sweepGain.gain.setValueAtTime(0.055, now);
+    sweepGain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+    sweep.connect(sweepGain);
+    sweepGain.connect(audio.destination);
+    sweep.start(now);
+    sweep.stop(now + 0.4);
+
+    bass.type = "triangle";
+    bass.frequency.setValueAtTime(105, now);
+    bass.frequency.exponentialRampToValueAtTime(36, now + 0.42);
+    bassGain.gain.setValueAtTime(0.075, now);
+    bassGain.gain.exponentialRampToValueAtTime(0.001, now + 0.46);
+    bass.connect(bassGain);
+    bassGain.connect(audio.destination);
+    bass.start(now);
+    bass.stop(now + 0.47);
+  }
+
+  button.addEventListener("click", function () {
+    if (button.classList.contains("is-starting")) {
+      return;
+    }
+
+    window.clearTimeout(resetTimer);
+    button.classList.add("is-starting");
+    stage.classList.add("is-starting");
+    action.classList.add("is-active");
+    triggerStartState();
+    playStartSound();
+
+    if (!reduceMotion) {
+      burstParticles();
+    }
+
+    resetTimer = window.setTimeout(function () {
+      button.classList.remove("is-starting");
+      stage.classList.remove("is-starting");
+      action.classList.remove("is-active");
+      statusText.textContent = "SYSTEM READY · PRESS TO START";
+      kicker.textContent = "LEVEL 01 · READY";
+      label.textContent = "START GAME";
+    }, 1250);
+  });
+
+  function triggerStartState() {
+    statusText.textContent = "SYSTEM ONLINE · ACCESS GRANTED";
+    kicker.textContent = "LEVEL 01 · LOADING";
+    label.textContent = "STARTING...";
+  }
+
+  resizeParticles();
+
+  if (window.ResizeObserver) {
+    new ResizeObserver(resizeParticles).observe(canvas);
+  } else {
+    window.addEventListener("resize", resizeParticles, { passive: true });
+  }
+
+  if (!reduceMotion) {
+    animationFrame = window.requestAnimationFrame(drawParticles);
+  }
+
+  window.addEventListener("pagehide", function () {
+    window.cancelAnimationFrame(animationFrame);
+  });
 })();
