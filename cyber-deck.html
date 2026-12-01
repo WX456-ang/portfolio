@@ -89,11 +89,14 @@
 
         .cards-stage {
             position: relative;
-            height: clamp(300px, 34vw, 410px);
+            height: clamp(380px, 39vw, 500px);
             display: flex;
-            align-items: flex-end;
+            align-items: center;
             justify-content: center;
             width: 100%;
+            perspective: 1500px;
+            overflow: hidden;
+            isolation: isolate;
         }
 
         .portfolio-card {
@@ -194,18 +197,123 @@
             justify-content: center;
             width: 100%;
             max-width: 72rem;
-            min-height: 380px;
+            min-height: 540px;
             margin: auto 0;
         }
 
         #cards-deck {
-            min-height: 380px;
+            min-height: 500px;
         }
 
         #cards-deck .cyber-card {
             position: absolute;
-            bottom: 0;
+            bottom: 42px;
             cursor: pointer;
+            transform-origin: center center;
+            transition:
+                transform 0.72s cubic-bezier(0.2, 0.9, 0.2, 1),
+                opacity 0.5s ease,
+                filter 0.5s ease,
+                border-color 0.3s ease,
+                box-shadow 0.3s ease;
+        }
+
+        #cards-deck .cyber-card:hover {
+            margin-bottom: 0 !important;
+        }
+
+        #cards-deck .cyber-card.is-active {
+            border-color: #ff1e43;
+            box-shadow:
+                0 24px 50px rgba(0, 0, 0, 0.72),
+                0 0 34px rgba(255, 0, 55, 0.42),
+                inset 0 0 18px rgba(255, 0, 55, 0.18);
+        }
+
+        #cards-deck .cyber-card:focus-visible {
+            outline: 2px solid #ffffff;
+            outline-offset: 5px;
+        }
+
+        .card-carousel-shell {
+            display: flex;
+            width: 100%;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .card-carousel-controls {
+            position: relative;
+            z-index: 80;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 18px;
+            min-height: 34px;
+            padding: 0 12px;
+        }
+
+        .card-carousel-control {
+            display: grid;
+            width: 36px;
+            height: 30px;
+            place-items: center;
+            color: #ff4261;
+            border: 1px solid rgba(255, 0, 55, 0.55);
+            background: rgba(18, 4, 9, 0.78);
+            box-shadow: 0 0 13px rgba(255, 0, 55, 0.15);
+            clip-path: polygon(8px 0, 100% 0, 100% 100%, 0 100%, 0 8px);
+            transition: color 180ms ease, background 180ms ease, box-shadow 180ms ease;
+        }
+
+        .card-carousel-control:hover,
+        .card-carousel-control:focus-visible {
+            color: #ffffff;
+            background: #ff0037;
+            box-shadow: 0 0 20px rgba(255, 0, 55, 0.58);
+            outline: none;
+        }
+
+        .card-carousel-pager {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .card-carousel-dot {
+            width: 7px;
+            height: 7px;
+            padding: 0;
+            border: 1px solid rgba(255, 66, 97, 0.75);
+            border-radius: 999px;
+            background: rgba(255, 0, 55, 0.16);
+            transition: width 220ms ease, background 220ms ease, box-shadow 220ms ease;
+        }
+
+        .card-carousel-dot:hover,
+        .card-carousel-dot:focus-visible {
+            background: #ff4261;
+            outline: none;
+        }
+
+        .card-carousel-dot.is-active {
+            width: 24px;
+            background: #ff0037;
+            box-shadow: 0 0 12px rgba(255, 0, 55, 0.65);
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
         }
 
         body > footer {
@@ -675,8 +783,16 @@
         }
 
         @media (max-width: 899px) {
+            body > main {
+                min-height: 440px;
+            }
+
             .cards-stage {
-                height: 270px;
+                height: 400px;
+            }
+
+            #cards-deck {
+                min-height: 400px;
             }
 
             .poster-gallery__grid {
@@ -685,8 +801,24 @@
         }
 
         @media (max-width: 640px) {
+            body > main {
+                min-height: 380px;
+            }
+
             .cards-stage {
-                height: 240px;
+                height: 340px;
+            }
+
+            #cards-deck {
+                min-height: 340px;
+            }
+
+            #cards-deck .cyber-card {
+                bottom: 30px;
+            }
+
+            .card-carousel-controls {
+                gap: 12px;
             }
 
             .poster-gallery {
@@ -782,10 +914,22 @@
         <p class="text-xs md:text-sm text-red-500/80 font-orbitron tracking-widest mt-1">卡牌分类</p>
     </header>
 
-    <!-- 扑克牌扇形展牌容器 -->
-    <main class="z-10 w-full max-w-6xl my-auto flex justify-center items-end min-h-[380px] relative">
-        <div id="cards-deck" class="cards-stage flex justify-center items-end w-full relative">
-            <!-- 卡牌将通过 JS 动态生成 -->
+    <!-- 卡牌轮播容器 -->
+    <main class="z-10 w-full max-w-6xl my-auto flex justify-center items-center min-h-[500px] relative">
+        <div class="card-carousel-shell">
+            <div id="cards-deck" class="cards-stage flex justify-center items-center w-full relative">
+                <!-- 卡牌将通过 JS 动态生成 -->
+            </div>
+            <div class="card-carousel-controls" aria-label="卡牌轮播控制">
+                <button id="cardPrevButton" class="card-carousel-control" type="button" aria-label="上一张卡牌">
+                    <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+                </button>
+                <div id="cardPager" class="card-carousel-pager" role="tablist" aria-label="选择卡牌"></div>
+                <button id="cardNextButton" class="card-carousel-control" type="button" aria-label="下一张卡牌">
+                    <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                </button>
+                <p id="carouselStatus" class="sr-only" aria-live="polite"></p>
+            </div>
         </div>
     </main>
 
@@ -916,6 +1060,15 @@
         let dealRunId = 0;
         let isDealing = false;
         let activeDeck = rawCards;
+        let carouselIndex = 0;
+        let carouselCards = [];
+        let carouselTimerId = null;
+        const carouselStage = document.getElementById('cards-deck');
+        const cardPrevButton = document.getElementById('cardPrevButton');
+        const cardNextButton = document.getElementById('cardNextButton');
+        const cardPager = document.getElementById('cardPager');
+        const carouselStatus = document.getElementById('carouselStatus');
+        const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 
         function stopDealTimers() {
             dealTimers.forEach(clearTimeout);
@@ -1112,39 +1265,160 @@
         });
         document.addEventListener('keydown', handleGalleryKeydown);
 
-        function renderDeck(deck) {
-            const container = document.getElementById('cards-deck');
-            container.innerHTML = '';
-
-            const totalCards = deck.length;
-            const midIndex = (totalCards - 1) / 2;
+        function getCarouselMetrics() {
             const isCompact = window.innerWidth < 900;
             const isNarrow = window.innerWidth < 640;
             const isLarge = window.innerWidth >= 1536;
-            const spread = isNarrow ? 26 : isCompact ? 43 : isLarge ? 74 : 66;
-            const cardWidth = isNarrow ? 100 : isCompact ? 144 : isLarge ? 204 : 184;
+            return {
+                cardWidth: isNarrow ? 126 : isCompact ? 168 : isLarge ? 246 : 222,
+                step: isNarrow ? 52 : isCompact ? 74 : isLarge ? 108 : 96,
+                visibleRange: isNarrow ? 2 : isCompact ? 3 : 4
+            };
+        }
+
+        function renderCarouselPager() {
+            const fragment = document.createDocumentFragment();
+            carouselCards.forEach(({ card }, index) => {
+                const dot = document.createElement('button');
+                dot.type = 'button';
+                dot.className = 'card-carousel-dot';
+                dot.setAttribute('role', 'tab');
+                dot.setAttribute('aria-label', `查看第 ${index + 1} 张卡牌：${card.label}`);
+                dot.title = card.label;
+                dot.addEventListener('click', () => setCarouselIndex(index));
+                fragment.appendChild(dot);
+            });
+            cardPager.replaceChildren(fragment);
+        }
+
+        function updateCarouselLayout() {
+            const { step, visibleRange } = getCarouselMetrics();
+            const total = carouselCards.length;
+            if (!total) return;
+
+            carouselCards.forEach(({ card, element }, index) => {
+                let offset = index - carouselIndex;
+                if (offset > total / 2) offset -= total;
+                if (offset < -total / 2) offset += total;
+
+                const distance = Math.abs(offset);
+                const isVisible = distance <= visibleRange;
+                const scale = Math.max(0.68, 1 - distance * 0.075);
+                const translateX = offset * step;
+                const translateY = distance * 18;
+                const translateZ = distance * -52;
+                const rotateY = offset * -11;
+                const rotateZ = offset * 1.2;
+                const opacity = isVisible
+                    ? offset === 0
+                        ? 1
+                        : Math.max(0.28, 0.88 - distance * 0.14)
+                    : 0;
+
+                element.style.transform = `translate3d(${translateX}px, ${translateY}px, ${translateZ}px) rotateY(${rotateY}deg) rotateZ(${rotateZ}deg) scale(${scale})`;
+                element.style.opacity = String(opacity);
+                element.style.filter = offset === 0
+                    ? 'none'
+                    : `brightness(${Math.max(0.48, 0.9 - distance * 0.075)}) saturate(${Math.max(0.62, 1 - distance * 0.08)})`;
+                element.style.zIndex = String(40 - distance);
+                element.style.pointerEvents = isVisible ? 'auto' : 'none';
+                element.classList.toggle('is-active', offset === 0);
+                element.tabIndex = offset === 0 ? 0 : -1;
+                element.setAttribute('aria-current', offset === 0 ? 'true' : 'false');
+                element.setAttribute('aria-hidden', isVisible ? 'false' : 'true');
+            });
+
+            Array.from(cardPager.children).forEach((dot, index) => {
+                const isActive = index === carouselIndex;
+                dot.classList.toggle('is-active', isActive);
+                dot.setAttribute('aria-selected', isActive ? 'true' : 'false');
+                dot.tabIndex = isActive ? 0 : -1;
+            });
+            carouselStatus.textContent = `当前卡牌：${carouselCards[carouselIndex].card.label}`;
+        }
+
+        function setCarouselIndex(nextIndex, { restartAutoplay = true } = {}) {
+            const total = carouselCards.length;
+            if (!total) return;
+            carouselIndex = (nextIndex + total) % total;
+            updateCarouselLayout();
+            if (restartAutoplay) startCarouselAutoplay();
+        }
+
+        function stepCarousel(direction) {
+            setCarouselIndex(carouselIndex + direction);
+            playCardSound();
+        }
+
+        function startCarouselAutoplay() {
+            window.clearInterval(carouselTimerId);
+            if (reducedMotionQuery.matches) return;
+            carouselTimerId = window.setInterval(() => {
+                if (document.hidden || document.body.classList.contains('gallery-open')) return;
+                setCarouselIndex(carouselIndex + 1, { restartAutoplay: false });
+            }, 5200);
+        }
+
+        function pauseCarousel() {
+            window.clearInterval(carouselTimerId);
+            carouselTimerId = null;
+        }
+
+        cardPrevButton.addEventListener('click', () => stepCarousel(-1));
+        cardNextButton.addEventListener('click', () => stepCarousel(1));
+        carouselStage.addEventListener('pointerenter', pauseCarousel);
+        carouselStage.addEventListener('pointerleave', startCarouselAutoplay);
+        carouselStage.addEventListener('focusin', pauseCarousel);
+        carouselStage.addEventListener('focusout', (event) => {
+            if (!carouselStage.contains(event.relatedTarget)) {
+                startCarouselAutoplay();
+            }
+        });
+        carouselStage.addEventListener('keydown', (event) => {
+            if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+                event.preventDefault();
+                stepCarousel(event.key === 'ArrowLeft' ? -1 : 1);
+            }
+        });
+        cardPager.addEventListener('keydown', (event) => {
+            if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+                event.preventDefault();
+                stepCarousel(event.key === 'ArrowLeft' ? -1 : 1);
+                cardPager.querySelector('.is-active')?.focus();
+            }
+        });
+        reducedMotionQuery.addEventListener?.('change', startCarouselAutoplay);
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                pauseCarousel();
+            } else {
+                startCarouselAutoplay();
+            }
+        });
+
+        function renderDeck(deck) {
+            const container = document.getElementById('cards-deck');
+            const { cardWidth } = getCarouselMetrics();
             const cardHeight = Math.round(cardWidth * (1671 / 900));
+            container.replaceChildren();
+            carouselIndex = carouselCards.length ? carouselIndex % deck.length : 0;
+            carouselCards = [];
 
             deck.forEach((card, index) => {
                 const cardEl = document.createElement('div');
-                const rotateDeg = (index - midIndex) * 6;
-                const translateY = Math.abs(index - midIndex) * 7;
-
-                cardEl.className = 'cyber-card portfolio-card card-enter absolute cursor-pointer';
+                cardEl.className = 'cyber-card portfolio-card absolute cursor-pointer';
                 cardEl.style.width = `${cardWidth}px`;
                 cardEl.style.height = `${cardHeight}px`;
-                cardEl.style.left = `calc(50% + ${(index - midIndex) * spread}px - ${cardWidth / 2}px)`;
-                cardEl.style.transform = `rotate(${rotateDeg}deg) translateY(${translateY}px)`;
-                cardEl.style.zIndex = index + 10;
+                cardEl.style.left = `calc(50% - ${cardWidth / 2}px)`;
+                cardEl.dataset.carouselIndex = String(index);
                 cardEl.setAttribute('aria-label', card.label);
                 cardEl.setAttribute('role', 'button');
-                cardEl.setAttribute('tabindex', '0');
                 cardEl.title = `查看${card.label}`;
 
                 const image = document.createElement('img');
                 image.className = 'portfolio-card__image';
                 image.src = card.src;
-                image.alt = '';
+                image.alt = card.label;
                 image.width = 900;
                 image.height = 1671;
                 image.decoding = 'async';
@@ -1163,43 +1437,23 @@
                         openCardDetail(card);
                     }
                 });
+                carouselCards.push({ card, element: cardEl });
                 container.appendChild(cardEl);
             });
+
+            renderCarouselPager();
+            window.requestAnimationFrame(updateCarouselLayout);
+            startCarouselAutoplay();
         }
 
-        // 逐张发牌；初次进入页面和点击“开始发牌”都会使用此动画。
+        // 页面进入后直接启用自动轮播。
         function triggerDealAnimation({ shuffle = false } = {}) {
-            if (isDealing) return;
-
-            isDealing = true;
-            setDealControlsBusy(true);
-            stopDealTimers();
-            const runId = ++dealRunId;
-
             if (shuffle) {
                 activeDeck = shuffleDeck(rawCards);
+                carouselIndex = 0;
             }
-
+            isDealing = false;
             renderDeck(activeDeck);
-            const cards = document.querySelectorAll('.cyber-card');
-
-            cards.forEach((card, i) => {
-                const timer = setTimeout(() => {
-                    if (runId !== dealRunId) return;
-                    card.classList.remove('card-enter');
-                    playCardSound();
-
-                    if (i === cards.length - 1) {
-                        const finishTimer = setTimeout(() => {
-                            if (runId !== dealRunId) return;
-                            isDealing = false;
-                            setDealControlsBusy(false);
-                        }, 480);
-                        dealTimers.push(finishTimer);
-                    }
-                }, i * 75);
-                dealTimers.push(timer);
-            });
         }
 
         function redealAnimation(event) {
