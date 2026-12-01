@@ -265,48 +265,6 @@
     }
   }
 
-  function playStartSound() {
-    var AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContextClass) {
-      return;
-    }
-
-    if (!window.portfolioAudioContext) {
-      window.portfolioAudioContext = new AudioContextClass();
-    }
-
-    var audio = window.portfolioAudioContext;
-    if (audio.state === "suspended") {
-      audio.resume();
-    }
-
-    var now = audio.currentTime;
-    var sweep = audio.createOscillator();
-    var sweepGain = audio.createGain();
-    var bass = audio.createOscillator();
-    var bassGain = audio.createGain();
-
-    sweep.type = "sawtooth";
-    sweep.frequency.setValueAtTime(150, now);
-    sweep.frequency.exponentialRampToValueAtTime(980, now + 0.3);
-    sweepGain.gain.setValueAtTime(0.055, now);
-    sweepGain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
-    sweep.connect(sweepGain);
-    sweepGain.connect(audio.destination);
-    sweep.start(now);
-    sweep.stop(now + 0.4);
-
-    bass.type = "triangle";
-    bass.frequency.setValueAtTime(105, now);
-    bass.frequency.exponentialRampToValueAtTime(36, now + 0.42);
-    bassGain.gain.setValueAtTime(0.075, now);
-    bassGain.gain.exponentialRampToValueAtTime(0.001, now + 0.46);
-    bass.connect(bassGain);
-    bassGain.connect(audio.destination);
-    bass.start(now);
-    bass.stop(now + 0.47);
-  }
-
   button.addEventListener("click", function () {
     if (button.classList.contains("is-starting")) {
       return;
@@ -317,7 +275,6 @@
     stage.classList.add("is-starting");
     action.classList.add("is-active");
     triggerStartState();
-    playStartSound();
 
     if (!reduceMotion) {
       burstParticles();

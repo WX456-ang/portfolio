@@ -774,12 +774,6 @@
                 <span>DATABASE: ACCESS_GRANTED</span>
             </div>
             
-            <!-- Sound FX Toggle Button -->
-            <button id="soundToggleBtn" onclick="toggleAudio()" class="px-3 py-1.5 rounded border border-cyber-red/50 bg-cyber-red/10 hover:bg-cyber-red/30 text-cyber-red hover:text-white transition flex items-center gap-2">
-                <i id="soundIcon" class="fa-solid fa-volume-high"></i>
-                <span id="soundLabel">AUDIO: ON</span>
-            </button>
-
             <!-- Random Card Button -->
             <button onclick="selectRandomCard()" class="px-3 py-1.5 rounded border border-cyan-500/50 bg-cyan-500/10 hover:bg-cyan-500/30 text-cyan-400 hover:text-white transition flex items-center gap-2">
                 <i class="fa-solid fa-dice"></i>
@@ -1977,47 +1971,8 @@
         /* State Variables */
         let currentCardIndex = 0;
         let currentFilter = 'ALL';
-        let audioEnabled = true;
-        let audioCtx = null;
-
-        /* Sound Generator Utility (Web Audio API) */
-        function playBeep(freq = 440, type = 'sine', duration = 0.08) {
-            if (!audioEnabled) return;
-            try {
-                if (!audioCtx) {
-                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-                }
-                if (audioCtx.state === 'suspended') {
-                    audioCtx.resume();
-                }
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.type = type;
-                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-                gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-                osc.connect(gain);
-                gain.connect(audioCtx.destination);
-                osc.start();
-                osc.stop(audioCtx.currentTime + duration);
-            } catch(e) {
-                // Audio context block safety fallback
-            }
-        }
-
-        function toggleAudio() {
-            audioEnabled = !audioEnabled;
-            const soundIcon = document.getElementById('soundIcon');
-            const soundLabel = document.getElementById('soundLabel');
-            if (audioEnabled) {
-                soundIcon.className = "fa-solid fa-volume-high";
-                soundLabel.innerText = "AUDIO: ON";
-                playBeep(880, 'triangle', 0.1);
-            } else {
-                soundIcon.className = "fa-solid fa-volume-xmark";
-                soundLabel.innerText = "AUDIO: OFF";
-            }
-        }
+        /* 所有音效已关闭。 */
+        function playBeep() {}
 
         function getCardGallery(card) {
             if (!card) return null;

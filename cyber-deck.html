@@ -638,8 +638,7 @@
 
         /* 发牌飞入初始态 */
         .card-enter {
-            opacity: 0;
-            transform: translateY(-250px) scale(0.3) rotate(-180deg) !important;
+            opacity: 1;
         }
 
         .cards-stage::before {
@@ -657,10 +656,6 @@
         @media (prefers-reduced-motion: reduce) {
             .cyber-card {
                 transition-duration: 0.01ms;
-            }
-
-            .card-enter {
-                transform: translateY(30px) scale(0.92) rotate(0deg) !important;
             }
 
             .poster-gallery,
@@ -794,7 +789,7 @@
     </main>
 
     <!-- 底部控制按钮组 (开始发牌 + 重新发牌) -->
-    <footer class="z-10 mb-12 flex flex-wrap justify-center items-center gap-6">
+    <footer class="z-10 mb-12 flex flex-wrap justify-center items-center gap-6" hidden>
         
         <!-- 1. 开始发牌按钮 -->
         <button id="startBtn" onclick="handleStartDeal(event)" class="btn-cyber px-10 py-4 text-white font-orbitron text-xl font-black flex items-center space-x-3 group border-red-500">
@@ -853,58 +848,9 @@
     </div>
 
     <script>
-        // --- 1. Web Audio API 音效合成引擎 ---
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        let audioCtx = null;
-
-        function initAudio() {
-            if (!audioCtx) {
-                audioCtx = new AudioCtx();
-            }
-            if (audioCtx.state === 'suspended') {
-                audioCtx.resume();
-            }
-        }
-
-        // 按钮触发音效
-        function playBtnSound(freqStart = 150, freqEnd = 600) {
-            try {
-                initAudio();
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.type = 'sawtooth';
-                osc.frequency.setValueAtTime(freqStart, audioCtx.currentTime);
-                osc.frequency.exponentialRampToValueAtTime(freqEnd, audioCtx.currentTime + 0.2);
-                gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
-                gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.2);
-                osc.connect(gain);
-                gain.connect(audioCtx.destination);
-                osc.start();
-                osc.stop(audioCtx.currentTime + 0.2);
-            } catch (e) {
-                console.error("Audio error:", e);
-            }
-        }
-
-        // 卡牌发牌滑动音效
-        function playCardSound() {
-            try {
-                initAudio();
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.type = 'triangle';
-                osc.frequency.setValueAtTime(400, audioCtx.currentTime);
-                osc.frequency.exponentialRampToValueAtTime(120, audioCtx.currentTime + 0.08);
-                gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
-                gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.08);
-                osc.connect(gain);
-                gain.connect(audioCtx.destination);
-                osc.start();
-                osc.stop(audioCtx.currentTime + 0.08);
-            } catch (e) {
-                console.error("Card audio error:", e);
-            }
-        }
+        // 所有音效已关闭。
+        function playBtnSound() {}
+        function playCardSound() {}
 
         // --- 2. 扑克牌数据与渲染 ---
         const rawCards = [
