@@ -1378,7 +1378,7 @@
         const fanCardArtwork = {
             '2-DIAMONDS': 'assets/cards/logo-current.png',
             '3-HEARTS': 'assets/cards/illustration-strawberry.webp',
-            '10-CLUBS': 'assets/cards/poster.webp',
+            '10-CLUBS': 'assets/cards/poster-meihua.webp',
             '4-CLUBS': 'assets/cards/interface.webp',
             '5-SPADES': 'assets/cards/visual.webp',
             '9-SPADES': 'assets/cards/graphic.webp',
@@ -1468,6 +1468,7 @@
         if (posterDesignCard) {
             posterDesignCard.fileLabel = 'Poster Design';
             posterDesignCard.title = '海报设计';
+            posterDesignCard.artworkBackground = '#070707';
             posterDesignCard.lore = '非遗云肩纹样再设计，对称构图，花卉卷草元素，保留刺绣美感，探索传统纹样现代转化';
             posterDesignCard.statLabels = {
                 ...defaultStatLabels,
@@ -2197,6 +2198,7 @@
             mainContainer.classList.toggle('has-artwork', hasArtwork);
             if (hasArtwork) {
                 artwork.src = card.artwork;
+                artwork.style.background = card.artworkBackground || '#ffffff';
                 artwork.alt = `${card.title} 卡牌主图`;
                 artwork.setAttribute('aria-hidden', 'false');
             } else {
