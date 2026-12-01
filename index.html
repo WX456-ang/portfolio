@@ -9,17 +9,35 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="stylesheet" href="styles.css?v=12">
+  <link rel="stylesheet" href="styles.css?v=14">
 </head>
 <body>
   <header class="topbar" id="topbar">
     <a class="topbar__mark" href="#top">W.ang.X-</a>
+    <div class="topbar__system" aria-hidden="true">
+      <span>DATABASE</span>
+      <b>ONLINE</b>
+      <i>PORTFOLIO / 2026</i>
+    </div>
   </header>
 
   <main>
     <section class="hero" id="top">
+      <canvas class="hero__city" id="cityCanvas" aria-hidden="true"></canvas>
+      <div class="hero__scanlines" aria-hidden="true"></div>
       <div class="hero__trail" id="heroTrail" aria-hidden="true"></div>
       <p class="hero__aside" aria-hidden="true">Portfolio · 2026</p>
+
+      <div class="hero__telemetry" aria-hidden="true">
+        <span>SEC // 04</span>
+        <span>CORE // ACTIVE</span>
+        <span>LINK // 98.7%</span>
+      </div>
+
+      <div class="hero__code" aria-hidden="true">
+        <span>01</span><span>10</span><span>27</span>
+        <span>31</span><span>68</span><span>93</span>
+      </div>
 
       <div class="hero__action" id="startExperience">
         <p class="hero__start-status" role="status" aria-live="polite">
@@ -87,6 +105,6 @@
   </main>
 
   <script src="data.js?v=11"></script>
-  <script src="main.js?v=13"></script>
+  <script src="main.js?v=15"></script>
 </body>
 </html>

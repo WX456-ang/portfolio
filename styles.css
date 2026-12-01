@@ -4,11 +4,13 @@
    --------------------------------------------------------------- */
 
 :root {
-  --bg: #050505;
-  --ink: #f4f4f1;
-  --muted: #8d8d89;
-  --line: #1d1d1c;
-  --grass: #93c53d;
+  --bg: #02050d;
+  --ink: #f3f6ff;
+  --muted: #77849b;
+  --line: #131c2a;
+  --grass: #ff2638;
+  --cyber-blue: #51b9ff;
+  --cyber-red: #ff2638;
   --gap: 3px;
   --pad: clamp(14px, 3.4vw, 48px);
   --font: "Helvetica Neue", Helvetica, Arial, "Segoe UI", "PingFang SC",
@@ -82,7 +84,7 @@ p {
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  padding: 22px var(--pad);
+  padding: 20px var(--pad);
   font-size: 11px;
   letter-spacing: 0.22em;
   text-transform: uppercase;
@@ -93,7 +95,7 @@ p {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0));
+  background: linear-gradient(180deg, rgba(0, 3, 10, 0.88), rgba(0, 3, 10, 0));
   pointer-events: none;
   z-index: -1;
   transition: opacity 0.4s ease;
@@ -111,6 +113,37 @@ p {
 .topbar__mark {
   font-weight: 500;
   letter-spacing: 0.14em;
+  color: #ffffff;
+  text-shadow: 0 0 14px rgba(81, 185, 255, 0.55);
+}
+
+.topbar__mark::after {
+  content: "_";
+  color: var(--cyber-red);
+  text-shadow: 0 0 12px rgba(255, 38, 56, 0.9);
+}
+
+.topbar__system {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #71809a;
+  font-family: "Bahnschrift SemiCondensed", "Arial Narrow", sans-serif;
+  font-size: 9px;
+  letter-spacing: 0.18em;
+}
+
+.topbar__system b {
+  color: var(--cyber-red);
+  font-weight: 600;
+  text-shadow: 0 0 10px rgba(255, 38, 56, 0.55);
+}
+
+.topbar__system i {
+  padding-left: 10px;
+  border-left: 1px solid rgba(255, 38, 56, 0.4);
+  color: #aeb7c8;
+  font-style: normal;
 }
 
 .topbar__nav {
@@ -132,15 +165,41 @@ p {
 .hero {
   position: relative;
   min-height: 100svh;
-  background: var(--bg);
+  background:
+    radial-gradient(circle at 50% 48%, rgba(16, 42, 72, 0.36), transparent 42%),
+    linear-gradient(180deg, #01030a 0%, #06101e 54%, #010207 100%);
   overflow: hidden;
+}
+
+.hero__city {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.hero__scanlines {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background:
+    repeating-linear-gradient(
+      180deg,
+      transparent 0 3px,
+      rgba(55, 151, 255, 0.035) 3px 4px
+    ),
+    radial-gradient(circle at center, transparent 28%, rgba(0, 0, 0, 0.68) 100%);
+  pointer-events: none;
+  mix-blend-mode: screen;
 }
 
 /* cursor-following image trail */
 .hero__trail {
   position: absolute;
   inset: 0;
-  z-index: 1;
+  z-index: 2;
   overflow: hidden;
   pointer-events: none;
 }
@@ -150,15 +209,51 @@ p {
   content: "";
   position: absolute;
   inset: 0;
-  z-index: 2;
+  z-index: 4;
   pointer-events: none;
   background: linear-gradient(
     100deg,
-    rgba(5, 5, 5, 0) 42%,
-    rgba(5, 5, 5, 0.58) 66%,
-    rgba(5, 5, 5, 0.9) 86%,
-    rgba(5, 5, 5, 0.97) 100%
+    rgba(2, 5, 13, 0) 38%,
+    rgba(2, 5, 13, 0.62) 66%,
+    rgba(2, 5, 13, 0.92) 86%,
+    rgba(2, 5, 13, 0.98) 100%
   );
+}
+
+.hero__telemetry {
+  position: absolute;
+  top: 17%;
+  right: var(--pad);
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+  color: rgba(108, 173, 230, 0.44);
+  font-family: "Bahnschrift SemiCondensed", "Arial Narrow", sans-serif;
+  font-size: 8px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.hero__telemetry span:first-child {
+  color: rgba(255, 63, 82, 0.62);
+}
+
+.hero__code {
+  position: absolute;
+  top: 21%;
+  left: 47%;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(3, 34px);
+  gap: 10px 20px;
+  color: rgba(255, 68, 88, 0.19);
+  font-family: "Bahnschrift SemiCondensed", "Arial Narrow", sans-serif;
+  font-size: 8px;
+  letter-spacing: 0.22em;
+  pointer-events: none;
 }
 
 .hero__item {
@@ -575,7 +670,7 @@ p {
   position: absolute;
   left: var(--pad);
   bottom: 26px;
-  z-index: 3;
+  z-index: 6;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -586,7 +681,7 @@ p {
   font-size: 10.5px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: #616160;
+  color: #6f819a;
 }
 
 .hero__text {
@@ -596,17 +691,20 @@ p {
   align-items: flex-end;
   gap: 18px;
   position: relative;
-  z-index: 3;
+  z-index: 5;
   min-height: 100svh;
   padding: 130px var(--pad) 150px clamp(48px, 14vw, 320px);
   text-align: right;
+  background:
+    linear-gradient(90deg, transparent 0%, rgba(1, 4, 12, 0.2) 30%, rgba(1, 4, 12, 0.78) 100%);
 }
 
 .hero__eyebrow {
   font-size: 11px;
   letter-spacing: 0.28em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: #9db5cf;
+  text-shadow: 0 0 12px rgba(81, 185, 255, 0.32);
 }
 
 .hero__name {
@@ -614,19 +712,27 @@ p {
   line-height: 0.94;
   font-weight: 500;
   letter-spacing: -0.05em;
+  color: #f8fbff;
+  text-shadow:
+    0 0 22px rgba(81, 185, 255, 0.22),
+    10px 0 32px rgba(255, 38, 56, 0.12);
 }
 
 .hero__role {
   font-size: clamp(0.82rem, 1.05vw, 0.95rem);
   letter-spacing: 0.06em;
-  color: #9d9d99;
+  color: #d2d9e5;
 }
 
 .hero__intro {
   max-width: 33ch;
+  padding: 14px 16px;
+  border-right: 1px solid rgba(255, 38, 56, 0.34);
+  background: linear-gradient(90deg, transparent, rgba(1, 5, 13, 0.7));
   font-size: clamp(0.82rem, 1.02vw, 0.94rem);
   line-height: 1.85;
-  color: #e53935;
+  color: #ff465d;
+  text-shadow: 0 0 14px rgba(255, 38, 56, 0.18);
 }
 
 .hero__tags {
@@ -638,7 +744,7 @@ p {
   font-size: 10.5px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: #6f6f6b;
+  color: #8494aa;
 }
 
 .hero__tags li::after {
@@ -1040,9 +1146,18 @@ a.contact__value:hover {
 }
 
 @media (max-width: 860px) {
+  .topbar__system {
+    display: none;
+  }
+
   .hero {
     min-height: 100svh;
     padding-bottom: 96px;
+  }
+
+  .hero__telemetry,
+  .hero__code {
+    display: none;
   }
 
   .hero__aside {
@@ -1076,6 +1191,7 @@ a.contact__value:hover {
     gap: 14px;
     min-height: 0;
     padding: 42px var(--pad) 34px;
+    background: linear-gradient(180deg, transparent, rgba(1, 4, 12, 0.72) 26%, rgba(1, 4, 12, 0.94));
   }
 
   .hero__tags {
@@ -1101,10 +1217,10 @@ a.contact__value:hover {
   .hero::after {
     background: linear-gradient(
       180deg,
-      rgba(5, 5, 5, 0) 30%,
-      rgba(5, 5, 5, 0.55) 52%,
-      rgba(5, 5, 5, 0.9) 74%,
-      rgba(5, 5, 5, 0.97) 100%
+      rgba(2, 5, 13, 0) 30%,
+      rgba(2, 5, 13, 0.55) 52%,
+      rgba(2, 5, 13, 0.9) 74%,
+      rgba(2, 5, 13, 0.97) 100%
     );
   }
 
