@@ -788,23 +788,6 @@
         </div>
     </main>
 
-    <!-- 底部控制按钮组 (开始发牌 + 重新发牌) -->
-    <footer class="z-10 mb-12 flex flex-wrap justify-center items-center gap-6" hidden>
-        
-        <!-- 1. 开始发牌按钮 -->
-        <button id="startBtn" onclick="handleStartDeal(event)" class="btn-cyber px-10 py-4 text-white font-orbitron text-xl font-black flex items-center space-x-3 group border-red-500">
-            <i class="fa-solid fa-play group-hover:scale-125 transition-transform duration-300 text-red-500 group-hover:text-white"></i>
-            <span class="tracking-widest">开始发牌</span>
-        </button>
-
-        <!-- 2. 重新发牌按钮 -->
-        <button id="redealBtn" onclick="handleRedeal(event)" class="btn-cyber px-8 py-4 text-red-500 font-orbitron text-lg font-bold flex items-center space-x-3 group">
-            <i class="fa-solid fa-rotate-right group-hover:rotate-180 transition-transform duration-500 text-xl"></i>
-            <span class="tracking-widest">重新发牌</span>
-        </button>
-
-    </footer>
-
     <!-- 十二花神海报缩略图画廊 -->
     <div id="posterGallery" class="poster-gallery" aria-hidden="true">
         <section
@@ -948,8 +931,12 @@
         }
 
         function setDealControlsBusy(isBusy) {
-            document.getElementById('startBtn').disabled = isBusy;
-            document.getElementById('redealBtn').disabled = isBusy;
+            ['startBtn', 'redealBtn'].forEach((id) => {
+                const button = document.getElementById(id);
+                if (button) {
+                    button.disabled = isBusy;
+                }
+            });
         }
 
         function openCardDetail(card) {
