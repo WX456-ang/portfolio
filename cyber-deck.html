@@ -97,6 +97,7 @@
             perspective: 1500px;
             overflow: hidden;
             isolation: isolate;
+            overscroll-behavior: contain;
         }
 
         .portfolio-card {
@@ -220,6 +221,12 @@
 
         #cards-deck .cyber-card:hover {
             margin-bottom: 0 !important;
+            z-index: 60 !important;
+            border-color: #ff4261;
+            box-shadow:
+                0 28px 58px rgba(0, 0, 0, 0.78),
+                0 0 38px rgba(255, 0, 55, 0.52),
+                inset 0 0 20px rgba(255, 0, 55, 0.22);
         }
 
         #cards-deck .cyber-card.is-active {
@@ -1063,6 +1070,8 @@
         let carouselIndex = 0;
         let carouselCards = [];
         let carouselTimerId = null;
+        let hoveredCardIndex = null;
+        let lastWheelStepAt = 0;
         const carouselStage = document.getElementById('cards-deck');
         const cardPrevButton = document.getElementById('cardPrevButton');
         const cardNextButton = document.getElementById('cardNextButton');
@@ -1303,13 +1312,17 @@
 
                 const distance = Math.abs(offset);
                 const isVisible = distance <= visibleRange;
-                const scale = Math.max(0.68, 1 - distance * 0.075);
+                const isHovered = hoveredCardIndex === index && isVisible;
+                const baseScale = Math.max(0.68, 1 - distance * 0.075);
+                const scale = baseScale * (isHovered ? 1.09 : 1);
                 const translateX = offset * step;
-                const translateY = distance * 18;
-                const translateZ = distance * -52;
+                const translateY = distance * 18 + (isHovered ? -24 : 0);
+                const translateZ = distance * -52 + (isHovered ? 38 : 0);
                 const rotateY = offset * -11;
                 const rotateZ = offset * 1.2;
-                const opacity = isVisible
+                const opacity = isHovered
+                    ? 1
+                    : isVisible
                     ? offset === 0
                         ? 1
                         : Math.max(0.28, 0.88 - distance * 0.14)
@@ -1317,12 +1330,13 @@
 
                 element.style.transform = `translate3d(${translateX}px, ${translateY}px, ${translateZ}px) rotateY(${rotateY}deg) rotateZ(${rotateZ}deg) scale(${scale})`;
                 element.style.opacity = String(opacity);
-                element.style.filter = offset === 0
+                element.style.filter = offset === 0 || isHovered
                     ? 'none'
                     : `brightness(${Math.max(0.48, 0.9 - distance * 0.075)}) saturate(${Math.max(0.62, 1 - distance * 0.08)})`;
-                element.style.zIndex = String(40 - distance);
+                element.style.zIndex = String(isHovered ? 60 : 40 - distance);
                 element.style.pointerEvents = isVisible ? 'auto' : 'none';
                 element.classList.toggle('is-active', offset === 0);
+                element.classList.toggle('is-hovered', isHovered);
                 element.tabIndex = offset === 0 ? 0 : -1;
                 element.setAttribute('aria-current', offset === 0 ? 'true' : 'false');
                 element.setAttribute('aria-hidden', isVisible ? 'false' : 'true');
@@ -1364,8 +1378,28 @@
             carouselTimerId = null;
         }
 
+        function handleCarouselWheel(event) {
+            if (event.ctrlKey) return;
+            const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY)
+                ? event.deltaX
+                : event.deltaY;
+            if (Math.abs(delta) < 1) return;
+
+            event.preventDefault();
+            pauseCarousel();
+            const now = performance.now();
+            if (now - lastWheelStepAt < 460) return;
+            lastWheelStepAt = now;
+            hoveredCardIndex = null;
+            setCarouselIndex(carouselIndex + (delta > 0 ? 1 : -1), {
+                restartAutoplay: false
+            });
+            playCardSound();
+        }
+
         cardPrevButton.addEventListener('click', () => stepCarousel(-1));
         cardNextButton.addEventListener('click', () => stepCarousel(1));
+        carouselStage.addEventListener('wheel', handleCarouselWheel, { passive: false });
         carouselStage.addEventListener('pointerenter', pauseCarousel);
         carouselStage.addEventListener('pointerleave', startCarouselAutoplay);
         carouselStage.addEventListener('focusin', pauseCarousel);
@@ -1401,6 +1435,7 @@
             const { cardWidth } = getCarouselMetrics();
             const cardHeight = Math.round(cardWidth * (1671 / 900));
             container.replaceChildren();
+            hoveredCardIndex = null;
             carouselIndex = carouselCards.length ? carouselIndex % deck.length : 0;
             carouselCards = [];
 
@@ -1430,6 +1465,28 @@
                 cardEl.appendChild(image);
 
                 cardEl.addEventListener('mouseenter', playCardSound);
+                cardEl.addEventListener('pointerenter', () => {
+                    hoveredCardIndex = index;
+                    pauseCarousel();
+                    updateCarouselLayout();
+                });
+                cardEl.addEventListener('pointerleave', () => {
+                    if (hoveredCardIndex === index) {
+                        hoveredCardIndex = null;
+                        updateCarouselLayout();
+                    }
+                });
+                cardEl.addEventListener('focus', () => {
+                    hoveredCardIndex = index;
+                    pauseCarousel();
+                    updateCarouselLayout();
+                });
+                cardEl.addEventListener('blur', () => {
+                    if (hoveredCardIndex === index) {
+                        hoveredCardIndex = null;
+                        updateCarouselLayout();
+                    }
+                });
                 cardEl.addEventListener('click', () => openCardDetail(card));
                 cardEl.addEventListener('keydown', (event) => {
                     if (event.key === 'Enter' || event.key === ' ') {
