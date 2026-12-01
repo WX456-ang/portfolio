@@ -840,7 +840,7 @@
             {
                 rank: '2',
                 suit: 'diamonds',
-                src: 'assets/cards/logo.webp',
+                src: 'assets/cards/logo-current.png',
                 label: '标志设计卡牌'
             },
             {
@@ -1148,6 +1148,10 @@
                 image.height = 1671;
                 image.decoding = 'async';
                 image.draggable = false;
+                if (card.src === 'assets/cards/logo-current.png') {
+                    image.style.objectFit = 'contain';
+                    image.style.background = '#f7ecd5';
+                }
                 cardEl.appendChild(image);
 
                 cardEl.addEventListener('mouseenter', playCardSound);
