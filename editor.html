@@ -500,7 +500,7 @@
         heroIntro: "我用文字、图像与秩序感做事。品牌视觉、书籍编辑、插画与信息可视化，都是把复杂内容整理成清晰画面的过程。克制的版式、精准的色彩、耐看的细节，是我一贯的工作方式。",
         tags: ["品牌视觉", "编辑设计", "插画", "信息可视化", "动态影像"],
         profileGreeting: "Hola!",
-        profileName: "Soy W.ang.X-",
+        profileName: "汪馨",
         profileLead: "我用文字、图像与秩序感做事。品牌视觉、书籍编辑、插画与信息可视化，都是把复杂内容整理成清晰画面的过程。克制的版式、精准的色彩、耐看的细节，是我一贯的工作方式。",
         name: "汪馨",
         age: "22",
@@ -564,6 +564,9 @@
 
       function applyDraftToForm(draft) {
         var source = Object.assign({}, defaults, draft || {});
+        if (source.profileName === "Soy W.ang.X-") {
+          source.profileName = "汪馨";
+        }
         document.getElementById("brand").value = source.brand;
         document.getElementById("heroName").value = source.heroName;
         document.getElementById("heroRole").value = source.heroRole;
@@ -657,9 +660,10 @@
 
           var title = parsed.querySelector("#aboutTitle");
           if (title) {
+            var profileName = draft.profileName === "Soy W.ang.X-" ? "汪馨" : draft.profileName;
             var titleSpan = document.createElement("span");
             titleSpan.textContent = draft.profileGreeting;
-            title.replaceChildren(titleSpan, document.createTextNode(" " + draft.profileName));
+            title.replaceChildren(titleSpan, document.createTextNode(" " + profileName));
           }
 
           var tags = parsed.querySelector("#heroTags");

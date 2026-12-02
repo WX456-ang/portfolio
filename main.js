@@ -626,11 +626,12 @@
 
     var title = document.getElementById("aboutTitle");
     if (title) {
+      var profileName = draft.profileName === "Soy W.ang.X-" ? "汪馨" : draft.profileName;
       var greeting = document.createElement("span");
       greeting.textContent = draft.profileGreeting || "";
       title.replaceChildren(
         greeting,
-        document.createTextNode(draft.profileName ? " " + draft.profileName : "")
+        document.createTextNode(profileName ? " " + profileName : "")
       );
     }
 
