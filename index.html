@@ -9,7 +9,7 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="stylesheet" href="styles.css?v=15">
+  <link rel="stylesheet" href="styles.css?v=16">
 </head>
 <body>
   <header class="topbar" id="topbar">
@@ -114,25 +114,93 @@
 
       <dialog class="about-dialog" id="aboutDialog" aria-labelledby="aboutTitle">
         <div class="about-dialog__frame">
-          <button class="about-dialog__close" id="aboutClose" type="button" aria-label="关闭个人简介">
-            CLOSE ×
-          </button>
-          <p class="about-dialog__eyebrow">W.ang.X- // PROFILE</p>
-          <h2 class="about-dialog__title" id="aboutTitle">个人简介</h2>
-          <p class="about-dialog__role">视觉传达设计：汪馨</p>
-          <p class="about-dialog__copy">
-            我用文字、图像与秩序感做事。品牌视觉、书籍编辑、插画与信息可视化，
-            都是把复杂内容整理成清晰画面的过程。克制的版式、精准的色彩、耐看的细节，
-            是我一贯的工作方式。
-          </p>
-          <ul class="about-dialog__tags">
-            <li>品牌视觉</li>
-            <li>编辑设计</li>
-            <li>插画</li>
-            <li>信息可视化</li>
-            <li>动态影像</li>
-          </ul>
-          <p class="about-dialog__foot">VISUAL COMMUNICATION DESIGN · PORTFOLIO 2026</p>
+          <header class="about-dialog__topbar">
+            <button class="about-dialog__close" id="aboutClose" type="button" aria-label="关闭个人简介">
+              <span aria-hidden="true">‹</span>
+              [ BACK ]
+            </button>
+            <div class="about-dialog__brand">
+              <span class="about-dialog__brand-icon" aria-hidden="true">◎</span>
+              <div>
+                <strong>W.ang.X-</strong>
+                <span>PROFILE DECK <b>v2.077</b></span>
+                <small>TACTICAL PORTFOLIO IDENTIFIER SYSTEM</small>
+              </div>
+            </div>
+            <div class="about-dialog__system" aria-hidden="true">
+              <span>DATABASE: ACCESS_GRANTED</span>
+              <b>PORTFOLIO / 2026</b>
+            </div>
+          </header>
+
+          <div class="about-dialog__content">
+            <section class="about-profile-card" aria-label="个人身份卡">
+              <div class="about-profile-card__art" aria-hidden="true">
+                <span class="about-profile-card__orbit"></span>
+                <span class="about-profile-card__mark">W</span>
+              </div>
+              <div class="about-profile-card__identity">
+                <p>W.ang.X-</p>
+                <h2>汪馨</h2>
+                <span>VISUAL COMMUNICATION DESIGN</span>
+              </div>
+              <div class="about-profile-card__foot">
+                <strong>PORTFOLIO CARD</strong>
+                <span>DESIGNER: WANG.X-</span>
+                <b>2026</b>
+              </div>
+            </section>
+
+            <section class="about-dialog__panel">
+              <div class="about-dialog__panel-head">
+                <div>
+                  <p class="about-dialog__eyebrow">● DATA_CARD FILE: Personal Profile</p>
+                  <h2 class="about-dialog__title" id="aboutTitle">个人简介</h2>
+                  <p class="about-dialog__role">Visual Communication Designer</p>
+                </div>
+                <span class="about-dialog__badge">PORTFOLIO / 2026</span>
+              </div>
+
+              <div class="about-dialog__section">
+                <h3>PROFILE / ABOUT</h3>
+                <p class="about-dialog__copy">
+                  我用文字、图像与秩序感做事。品牌视觉、书籍编辑、插画与信息可视化，
+                  都是把复杂内容整理成清晰画面的过程。克制的版式、精准的色彩、耐看的细节，
+                  是我一贯的工作方式。
+                </p>
+              </div>
+
+              <div class="about-dialog__metrics">
+                <div class="about-dialog__metric">
+                  <div>
+                    <span>VISUAL IDENTITY</span>
+                    <b>ACTIVE</b>
+                  </div>
+                  <i style="width: 92%"></i>
+                </div>
+                <div class="about-dialog__metric about-dialog__metric--blue">
+                  <div>
+                    <span>EDITORIAL &amp; NARRATIVE</span>
+                    <b>ACTIVE</b>
+                  </div>
+                  <i style="width: 86%"></i>
+                </div>
+              </div>
+
+              <div class="about-dialog__expertise">
+                <h3>EXPERTISE &amp; PRACTICE</h3>
+                <ul class="about-dialog__tags">
+                  <li>品牌视觉</li>
+                  <li>编辑设计</li>
+                  <li>插画</li>
+                  <li>信息可视化</li>
+                  <li>动态影像</li>
+                </ul>
+              </div>
+
+              <p class="about-dialog__foot">VISUAL COMMUNICATION DESIGN · PORTFOLIO 2026</p>
+            </section>
+          </div>
         </div>
       </dialog>
     </section>
