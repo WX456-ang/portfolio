@@ -168,24 +168,8 @@ p {
   min-height: 620px;
   background:
     radial-gradient(circle at 46% 44%, rgba(36, 96, 127, 0.12), transparent 42%),
-    var(--bg) url("assets/backdrop/obsidian-cards.webp") center / cover no-repeat;
+    var(--bg) url("assets/backdrop/obsidian-cards-v2.webp") center / cover no-repeat;
   overflow: hidden;
-}
-
-.hero::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  background-image:
-    linear-gradient(to right, rgba(255, 38, 56, 0.085) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 38, 56, 0.065) 1px, transparent 1px);
-  background-size: 48px 48px;
-  opacity: 0.46;
-  mix-blend-mode: screen;
-  pointer-events: none;
-  -webkit-mask-image: radial-gradient(ellipse at 34% 52%, #000 0%, transparent 72%);
-  mask-image: radial-gradient(ellipse at 34% 52%, #000 0%, transparent 72%);
 }
 
 .hero::after {
@@ -2199,11 +2183,6 @@ a.contact__value:hover {
     min-height: 100svh;
     padding-bottom: 96px;
     background-position: 58% center;
-  }
-
-  .hero::before {
-    opacity: 0.3;
-    background-size: 36px 36px;
   }
 
   .hero::after {
