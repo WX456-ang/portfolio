@@ -1565,6 +1565,8 @@ p {
 }
 
 .about-editorial__gallery figure {
+  width: min(100%, 250px);
+  justify-self: center;
   margin: 0;
   padding: 5px 5px 7px;
   border: 1px solid rgba(50, 49, 47, 0.22);
@@ -1586,9 +1588,10 @@ p {
 
 .about-editorial__gallery img {
   width: 100%;
-  height: clamp(110px, 13vw, 162px);
+  height: auto;
+  aspect-ratio: 1 / 1;
   object-fit: cover;
-  object-position: center 32%;
+  object-position: center 28%;
   filter: saturate(0.9) contrast(1.02);
 }
 
@@ -1644,7 +1647,8 @@ p {
   }
 
   .about-editorial__gallery img {
-    height: 112px;
+    height: auto;
+    aspect-ratio: 1 / 1;
   }
 
   .about-dialog__topbar {
