@@ -166,8 +166,8 @@ p {
   position: relative;
   min-height: 100svh;
   background:
-    radial-gradient(circle at 50% 48%, rgba(16, 42, 72, 0.36), transparent 42%),
-    linear-gradient(180deg, #01030a 0%, #06101e 54%, #010207 100%);
+    radial-gradient(circle at 50% 42%, rgba(124, 132, 145, 0.055), transparent 44%),
+    linear-gradient(145deg, #050506 0%, #010102 58%, #030304 100%);
   overflow: hidden;
 }
 
@@ -188,7 +188,7 @@ p {
     repeating-linear-gradient(
       180deg,
       transparent 0 3px,
-      rgba(55, 151, 255, 0.035) 3px 4px
+      rgba(84, 94, 108, 0.035) 3px 4px
     ),
     radial-gradient(circle at center, transparent 28%, rgba(0, 0, 0, 0.68) 100%);
   pointer-events: none;

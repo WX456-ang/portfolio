@@ -128,7 +128,7 @@
   });
 })();
 
-/* Draws the atmospheric cyber-city backdrop for the landing page. */
+/* Draws the minimalist obsidian terminal backdrop for the landing page. */
 (function () {
   "use strict";
 
@@ -143,10 +143,14 @@
     return;
   }
 
+  var backdrop = document.createElement("canvas");
+  var backdropContext = backdrop.getContext("2d");
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var width = 0;
   var height = 0;
-  var frame = 0;
+  var pixelRatio = 1;
+  var particles = [];
+  var animationFrame = 0;
   var resizeFrame = 0;
 
   function seededRandom(seed) {
@@ -160,96 +164,43 @@
     };
   }
 
-  function drawWindowRow(x, y, count, step, gap, color, alpha) {
-    context.fillStyle = color;
-    context.globalAlpha = alpha;
-    for (var index = 0; index < count; index += 1) {
-      if ((index * 7 + Math.round(y)) % 5 === 0) {
-        continue;
-      }
-      context.fillRect(x + index * step, y, gap, 1.1);
-    }
-    context.globalAlpha = 1;
+  function drawWireCard(target, config) {
+    var cardWidth = config.width;
+    var cardHeight = cardWidth * 1.56;
+    target.save();
+    target.translate(config.x, config.y);
+    target.rotate(config.rotation);
+
+    var fill = target.createLinearGradient(0, 0, cardWidth, cardHeight);
+    fill.addColorStop(0, "rgba(255, 38, 56, 0.028)");
+    fill.addColorStop(0.55, "rgba(120, 130, 145, 0.018)");
+    fill.addColorStop(1, "rgba(255, 38, 56, 0.012)");
+    target.fillStyle = fill;
+    target.fillRect(0, 0, cardWidth, cardHeight);
+
+    target.strokeStyle = "rgba(255, 42, 65, 0.24)";
+    target.lineWidth = 1;
+    target.shadowColor = "rgba(255, 38, 56, 0.32)";
+    target.shadowBlur = 9;
+    target.strokeRect(0, 0, cardWidth, cardHeight);
+    target.shadowBlur = 0;
+
+    target.strokeStyle = "rgba(190, 202, 218, 0.09)";
+    target.strokeRect(6, 6, cardWidth - 12, cardHeight - 12);
+    target.beginPath();
+    target.moveTo(cardWidth * 0.16, cardHeight * 0.12);
+    target.lineTo(cardWidth * 0.84, cardHeight * 0.12);
+    target.moveTo(cardWidth * 0.16, cardHeight * 0.76);
+    target.lineTo(cardWidth * 0.72, cardHeight * 0.76);
+    target.stroke();
+
+    target.fillStyle = "rgba(255, 54, 75, 0.22)";
+    target.fillRect(9, 9, 12, 1);
+    target.fillRect(cardWidth - 21, cardHeight - 10, 12, 1);
+    target.restore();
   }
 
-  function drawBuilding(building, opacity) {
-    var x = building.x;
-    var y = building.y;
-    var w = building.width;
-    var h = building.height;
-    var centerPull = building.side === "left" ? w * 0.06 : -w * 0.06;
-    var topShift = centerPull * Math.min(1, h / Math.max(1, width * 0.35));
-
-    context.save();
-    context.globalAlpha = opacity;
-
-    var facade = context.createLinearGradient(x, y, x + w, y + h);
-    facade.addColorStop(0, "#07101d");
-    facade.addColorStop(0.48, "#0a1728");
-    facade.addColorStop(1, "#03070f");
-    context.fillStyle = facade;
-    context.beginPath();
-    context.moveTo(x + topShift, y + h * 0.055);
-    context.lineTo(x + w + topShift, y);
-    context.lineTo(x + w, y + h);
-    context.lineTo(x, y + h);
-    context.closePath();
-    context.fill();
-
-    context.strokeStyle = building.side === "left"
-      ? "rgba(79, 176, 239, 0.35)"
-      : "rgba(255, 54, 78, 0.34)";
-    context.lineWidth = 0.8;
-    context.stroke();
-
-    context.strokeStyle = building.accent === "red"
-      ? "rgba(255, 39, 65, 0.86)"
-      : "rgba(94, 191, 255, 0.72)";
-    context.shadowBlur = 12;
-    context.shadowColor = building.accent === "red"
-      ? "rgba(255, 31, 59, 0.8)"
-      : "rgba(70, 170, 255, 0.72)";
-    context.beginPath();
-    if (building.side === "left") {
-      context.moveTo(x + w, y + h);
-      context.lineTo(x + w + topShift, y);
-    } else {
-      context.moveTo(x, y + h);
-      context.lineTo(x + topShift, y + h * 0.055);
-    }
-    context.stroke();
-    context.shadowBlur = 0;
-
-    var rows = Math.max(3, Math.floor(h / 13));
-    var columns = Math.max(2, Math.floor(w / 9));
-    var windowStep = Math.max(4, w / columns);
-    for (var row = 0; row < rows; row += 1) {
-      var rowY = y + 9 + row * (h - 12) / rows;
-      var color = row % 6 === 0
-        ? "rgba(255, 55, 78, 0.72)"
-        : "rgba(109, 191, 255, 0.38)";
-      drawWindowRow(
-        x + 3,
-        rowY,
-        columns,
-        windowStep,
-        Math.max(1.2, windowStep * 0.28),
-        color,
-        opacity * (0.55 + ((row * 3) % 4) * 0.1)
-      );
-    }
-
-    if (building.antenna) {
-      context.strokeStyle = "rgba(110, 188, 255, 0.45)";
-      context.beginPath();
-      context.moveTo(x + w * 0.55, y + h * 0.05);
-      context.lineTo(x + w * 0.55, y - Math.max(8, h * 0.12));
-      context.stroke();
-    }
-    context.restore();
-  }
-
-  function drawCity() {
+  function drawStaticBackdrop() {
     var rect = hero.getBoundingClientRect();
     if (!rect.width || !rect.height) {
       return;
@@ -257,169 +208,164 @@
 
     width = Math.max(320, rect.width);
     height = Math.max(520, rect.height);
-    var ratio = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(width * ratio);
-    canvas.height = Math.round(height * ratio);
-    context.setTransform(ratio, 0, 0, ratio, 0, 0);
-    context.clearRect(0, 0, width, height);
+    pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(width * pixelRatio);
+    canvas.height = Math.round(height * pixelRatio);
+    backdrop.width = canvas.width;
+    backdrop.height = canvas.height;
+    backdropContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
 
     var random = seededRandom(2077);
-    var horizon = height * 0.625;
-    var center = width * 0.5;
+    var base = backdropContext.createLinearGradient(0, 0, width, height);
+    base.addColorStop(0, "#020202");
+    base.addColorStop(0.46, "#070708");
+    base.addColorStop(1, "#010102");
+    backdropContext.fillStyle = base;
+    backdropContext.fillRect(0, 0, width, height);
 
-    var sky = context.createLinearGradient(0, 0, 0, horizon);
-    sky.addColorStop(0, "#010209");
-    sky.addColorStop(0.42, "#030a15");
-    sky.addColorStop(0.78, "#071626");
-    sky.addColorStop(1, "#102a42");
-    context.fillStyle = sky;
-    context.fillRect(0, 0, width, horizon);
+    var sheen = backdropContext.createRadialGradient(
+      width * 0.52,
+      height * 0.42,
+      20,
+      width * 0.52,
+      height * 0.42,
+      width * 0.62
+    );
+    sheen.addColorStop(0, "rgba(144, 152, 165, 0.035)");
+    sheen.addColorStop(0.48, "rgba(80, 84, 94, 0.012)");
+    sheen.addColorStop(1, "rgba(0, 0, 0, 0)");
+    backdropContext.fillStyle = sheen;
+    backdropContext.fillRect(0, 0, width, height);
 
-    var floor = context.createLinearGradient(0, horizon, 0, height);
-    floor.addColorStop(0, "#06131f");
-    floor.addColorStop(0.38, "#020711");
-    floor.addColorStop(1, "#010207");
-    context.fillStyle = floor;
-    context.fillRect(0, horizon, width, height - horizon);
+    backdropContext.strokeStyle = "rgba(255, 38, 56, 0.042)";
+    backdropContext.lineWidth = 0.7;
+    for (var x = 0; x <= width; x += 64) {
+      backdropContext.globalAlpha = x % 320 === 0 ? 0.72 : 0.4;
+      backdropContext.beginPath();
+      backdropContext.moveTo(x, 0);
+      backdropContext.lineTo(x, height);
+      backdropContext.stroke();
+    }
+    for (var y = 0; y <= height; y += 64) {
+      backdropContext.globalAlpha = y % 320 === 0 ? 0.72 : 0.4;
+      backdropContext.beginPath();
+      backdropContext.moveTo(0, y);
+      backdropContext.lineTo(width, y);
+      backdropContext.stroke();
+    }
+    backdropContext.globalAlpha = 1;
 
-    for (var star = 0; star < 95; star += 1) {
-      var starX = random() * width;
-      var starY = random() * horizon * 0.72;
-      var starSize = random() > 0.9 ? 1.8 : 0.8;
-      context.fillStyle = random() > 0.84
-        ? "rgba(255, 67, 88, 0.7)"
-        : "rgba(127, 199, 255, 0.46)";
-      context.fillRect(starX, starY, starSize, starSize);
+    for (var fleck = 0; fleck < 760; fleck += 1) {
+      var fleckX = random() * width;
+      var fleckY = random() * height;
+      var fleckSize = random() > 0.88 ? 1.25 : 0.55;
+      backdropContext.fillStyle = random() > 0.82
+        ? "rgba(220, 226, 234, 0.18)"
+        : "rgba(190, 197, 206, 0.09)";
+      backdropContext.fillRect(fleckX, fleckY, fleckSize, fleckSize);
     }
 
-    var horizonGlow = context.createLinearGradient(0, horizon - 30, 0, horizon + 34);
-    horizonGlow.addColorStop(0, "rgba(48, 131, 200, 0)");
-    horizonGlow.addColorStop(0.5, "rgba(92, 195, 255, 0.18)");
-    horizonGlow.addColorStop(0.62, "rgba(255, 23, 57, 0.46)");
-    horizonGlow.addColorStop(1, "rgba(255, 23, 57, 0)");
-    context.fillStyle = horizonGlow;
-    context.fillRect(0, horizon - 30, width, 68);
-
-    context.save();
-    context.strokeStyle = "rgba(65, 160, 225, 0.2)";
-    context.lineWidth = 0.75;
-    for (var line = -10; line <= 10; line += 1) {
-      context.beginPath();
-      context.moveTo(center, horizon);
-      context.lineTo(center + line * width * 0.095, height);
-      context.stroke();
+    for (var sliver = 0; sliver < 42; sliver += 1) {
+      var sliverX = random() * width;
+      var sliverY = random() * height;
+      backdropContext.strokeStyle = "rgba(220, 226, 234, 0.08)";
+      backdropContext.beginPath();
+      backdropContext.moveTo(sliverX, sliverY);
+      backdropContext.lineTo(sliverX + 2 + random() * 6, sliverY - 0.8);
+      backdropContext.stroke();
     }
-    for (var depth = 1; depth <= 14; depth += 1) {
-      var t = depth / 14;
-      var lineY = horizon + Math.pow(t, 1.72) * (height - horizon);
-      context.strokeStyle = depth % 3 === 0
-        ? "rgba(255, 39, 65, 0.18)"
-        : "rgba(65, 160, 225, 0.16)";
-      context.beginPath();
-      context.moveTo(0, lineY);
-      context.lineTo(width, lineY);
-      context.stroke();
-    }
-    context.restore();
 
-    var buildings = [];
-    var layoutsLeft = [
-      [0.00, 0.090, 0.42], [0.055, 0.060, 0.25],
-      [0.105, 0.085, 0.34], [0.175, 0.055, 0.22],
-      [0.218, 0.070, 0.31], [0.276, 0.040, 0.17],
-      [0.306, 0.055, 0.24], [0.350, 0.035, 0.14]
+    var cards = [
+      { x: width * 0.055, y: height * 0.23, width: width * 0.065, rotation: -0.17 },
+      { x: width * 0.77, y: height * 0.13, width: width * 0.073, rotation: 0.12 },
+      { x: width * 0.87, y: height * 0.57, width: width * 0.052, rotation: -0.08 },
+      { x: width * 0.19, y: height * 0.67, width: width * 0.045, rotation: 0.08 }
     ];
-    layoutsLeft.forEach(function (layout, index) {
-      var side = "left";
-      var buildingWidth = layout[1] * width;
-      var buildingHeight = layout[2] * horizon * (0.82 + random() * 0.42);
-      buildings.push({
-        x: layout[0] * width,
-        y: horizon - buildingHeight,
-        width: buildingWidth,
-        height: buildingHeight,
-        side: side,
-        accent: index % 3 === 0 ? "red" : "blue",
-        antenna: index % 4 === 0
+    cards.forEach(function (card) {
+      drawWireCard(backdropContext, card);
+    });
+
+    backdropContext.save();
+    backdropContext.font = "7px Bahnschrift, sans-serif";
+    backdropContext.fillStyle = "rgba(255, 48, 69, 0.11)";
+    for (var stream = 0; stream < 16; stream += 1) {
+      var streamX = 42 + stream * (width - 84) / 15;
+      for (var marker = 0; marker < 7; marker += 1) {
+        backdropContext.fillText(
+          random() > 0.5 ? "0" : "1",
+          streamX,
+          52 + marker * (height - 90) / 7
+        );
+      }
+    }
+    backdropContext.restore();
+
+    particles = [];
+    for (var particle = 0; particle < 34; particle += 1) {
+      particles.push({
+        x: random() * width,
+        y: random() * height,
+        length: 5 + random() * 22,
+        speed: 0.08 + random() * 0.24,
+        alpha: 0.025 + random() * 0.065
       });
-    });
-    var layoutsRight = [
-      [0.91, 0.090, 0.40], [0.885, 0.060, 0.26],
-      [0.81, 0.085, 0.36], [0.77, 0.055, 0.21],
-      [0.712, 0.070, 0.30], [0.684, 0.040, 0.18],
-      [0.638, 0.055, 0.25], [0.615, 0.035, 0.14]
-    ];
-    layoutsRight.forEach(function (layout, index) {
-      var side = "right";
-      var buildingWidth = layout[1] * width;
-      var buildingHeight = layout[2] * horizon * (0.82 + random() * 0.42);
-      buildings.push({
-        x: layout[0] * width - buildingWidth,
-        y: horizon - buildingHeight,
-        width: buildingWidth,
-        height: buildingHeight,
-        side: side,
-        accent: index % 4 === 0 ? "red" : "blue",
-        antenna: index % 3 === 0
-      });
-    });
+    }
+  }
 
-    buildings.sort(function (a, b) {
-      return a.height - b.height;
-    });
+  function drawParticles(time) {
+    context.setTransform(1, 0, 0, 1, 0, 0);
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(backdrop, 0, 0);
+    context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
 
-    context.save();
-    context.translate(0, horizon * 2);
-    context.scale(1, -1);
-    buildings.forEach(function (building) {
-      drawBuilding(building, 0.085);
-    });
-    context.restore();
+    var scanY = (time * 0.035) % Math.max(1, height);
+    var scan = context.createLinearGradient(0, scanY - 22, 0, scanY + 22);
+    scan.addColorStop(0, "rgba(255, 38, 56, 0)");
+    scan.addColorStop(0.5, "rgba(255, 38, 56, 0.035)");
+    scan.addColorStop(1, "rgba(255, 38, 56, 0)");
+    context.fillStyle = scan;
+    context.fillRect(0, scanY - 22, width, 44);
 
-    buildings.forEach(function (building) {
-      drawBuilding(building, 1);
-    });
-
-    context.fillStyle = "rgba(255, 36, 61, 0.72)";
-    context.shadowBlur = 16;
-    context.shadowColor = "rgba(255, 27, 56, 0.8)";
-    context.fillRect(width * 0.12, horizon - 2, width * 0.28, 1);
-    context.fillRect(width * 0.66, horizon - 4, width * 0.23, 1);
-    context.shadowBlur = 0;
-
-    var rainRandom = seededRandom(7219);
-    for (var drop = 0; drop < 75; drop += 1) {
-      var dropX = rainRandom() * width;
-      var dropY = rainRandom() * horizon;
-      var dropLength = 5 + rainRandom() * 15;
-      context.strokeStyle = rainRandom() > 0.83
-        ? "rgba(255, 53, 78, 0.22)"
-        : "rgba(103, 177, 234, 0.14)";
+    particles.forEach(function (particle) {
+      if (!reduceMotion) {
+        particle.y += particle.speed;
+        if (particle.y > height + 30) {
+          particle.y = -30;
+        }
+      }
+      context.globalAlpha = particle.alpha;
+      context.strokeStyle = "rgba(255, 78, 96, 0.8)";
       context.lineWidth = 0.7;
       context.beginPath();
-      context.moveTo(dropX, dropY);
-      context.lineTo(dropX - dropLength * 0.16, dropY + dropLength);
+      context.moveTo(particle.x, particle.y);
+      context.lineTo(particle.x - particle.length * 0.12, particle.y + particle.length);
       context.stroke();
-    }
+    });
+    context.globalAlpha = 1;
 
     if (!reduceMotion) {
-      context.fillStyle = "rgba(103, 184, 255, 0.035)";
-      context.fillRect(0, (frame * 0.32) % height, width, 2);
-      frame += 0.18;
+      animationFrame = window.requestAnimationFrame(drawParticles);
     }
   }
 
-  function scheduleDraw() {
+  function rebuild() {
+    window.cancelAnimationFrame(animationFrame);
     window.cancelAnimationFrame(resizeFrame);
-    resizeFrame = window.requestAnimationFrame(drawCity);
+    resizeFrame = window.requestAnimationFrame(function () {
+      drawStaticBackdrop();
+      drawParticles(0);
+    });
   }
 
-  drawCity();
+  rebuild();
   if (window.ResizeObserver) {
-    new ResizeObserver(scheduleDraw).observe(hero);
+    new ResizeObserver(rebuild).observe(hero);
   } else {
-    window.addEventListener("resize", scheduleDraw, { passive: true });
+    window.addEventListener("resize", rebuild, { passive: true });
   }
+  window.addEventListener("pagehide", function () {
+    window.cancelAnimationFrame(animationFrame);
+  });
 })();
 
 /* Adds the interactive red start control to the left side of the hero. */
@@ -672,11 +618,11 @@
     setText("heroRole", draft.heroRole);
     setText("heroIntro", draft.heroIntro);
     setText("aboutLead", draft.profileLead);
-    setText("aboutName", draft.name || "待填写");
-    setText("aboutAge", draft.age || "待填写");
-    setText("aboutContact", draft.contact || "待填写");
-    setText("aboutEmail", draft.email || "待填写");
-    setText("aboutAppearance", draft.appearance || "待填写");
+    setText("aboutName", draft.name || "汪馨");
+    setText("aboutAge", draft.age || "22");
+    setText("aboutContact", draft.contact || "13550673556");
+    setText("aboutEmail", draft.email || "3247906061@qq.com");
+    setText("aboutAppearance", draft.appearance || "共青团员");
 
     var title = document.getElementById("aboutTitle");
     if (title) {
