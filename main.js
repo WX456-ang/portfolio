@@ -606,3 +606,44 @@
     window.cancelAnimationFrame(animationFrame);
   });
 })();
+
+/* Opens the personal profile panel from the hero. */
+(function () {
+  "use strict";
+
+  var button = document.getElementById("aboutButton");
+  var dialog = document.getElementById("aboutDialog");
+  var closeButton = document.getElementById("aboutClose");
+  if (!button || !dialog || !closeButton) {
+    return;
+  }
+
+  function openDialog() {
+    if (typeof dialog.showModal === "function") {
+      dialog.showModal();
+    } else {
+      dialog.setAttribute("open", "");
+    }
+    closeButton.focus();
+  }
+
+  function closeDialog() {
+    if (typeof dialog.close === "function") {
+      dialog.close();
+    } else {
+      dialog.removeAttribute("open");
+      button.focus();
+    }
+  }
+
+  button.addEventListener("click", openDialog);
+  closeButton.addEventListener("click", closeDialog);
+  dialog.addEventListener("click", function (event) {
+    if (event.target === dialog) {
+      closeDialog();
+    }
+  });
+  dialog.addEventListener("close", function () {
+    button.focus();
+  });
+})();

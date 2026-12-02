@@ -311,7 +311,7 @@ p {
   position: absolute;
   top: 50%;
   left: clamp(74px, 9vw, 150px);
-  z-index: 4;
+  z-index: 7;
   display: flex;
   width: clamp(292px, 24vw, 344px);
   flex-direction: column;
@@ -695,6 +695,7 @@ p {
   min-height: 100svh;
   padding: 130px var(--pad) 150px clamp(48px, 14vw, 320px);
   text-align: right;
+  pointer-events: none;
   background:
     linear-gradient(90deg, transparent 0%, rgba(1, 4, 12, 0.2) 30%, rgba(1, 4, 12, 0.78) 100%);
 }
@@ -756,6 +757,178 @@ p {
 .hero__tags li:last-child::after {
   content: "";
   margin: 0;
+}
+
+.hero__about-button {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 16px;
+  width: min(310px, 100%);
+  margin-top: 16px;
+  padding: 11px 13px 11px 16px;
+  border: 1px solid rgba(255, 38, 56, 0.62);
+  background:
+    linear-gradient(90deg, rgba(73, 5, 17, 0.78), rgba(4, 8, 17, 0.74)),
+    repeating-linear-gradient(180deg, transparent 0 3px, rgba(255, 255, 255, 0.025) 3px 4px);
+  box-shadow:
+    0 0 18px rgba(255, 38, 56, 0.13),
+    inset 0 0 18px rgba(255, 38, 56, 0.07);
+  color: #ffffff;
+  clip-path: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px);
+  cursor: pointer;
+  font-family: "Bahnschrift SemiCondensed", "Arial Narrow", "Microsoft YaHei", sans-serif;
+  text-align: left;
+  pointer-events: auto;
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.hero__about-button:hover,
+.hero__about-button:focus-visible {
+  transform: translateY(-2px);
+  border-color: #ff5967;
+  box-shadow:
+    0 0 28px rgba(255, 38, 56, 0.34),
+    inset 0 0 22px rgba(255, 38, 56, 0.11);
+  outline: none;
+}
+
+.hero__about-kicker {
+  color: #ff6976;
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+}
+
+.hero__about-label {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-align: center;
+}
+
+.hero__about-arrow {
+  color: #ff5967;
+  font-size: 18px;
+  line-height: 1;
+  text-shadow: 0 0 12px rgba(255, 38, 56, 0.8);
+}
+
+.about-dialog {
+  width: min(620px, calc(100vw - 30px));
+  max-width: none;
+  margin: auto;
+  padding: 0;
+  border: 1px solid rgba(255, 38, 56, 0.8);
+  background:
+    linear-gradient(145deg, rgba(8, 15, 27, 0.98), rgba(2, 4, 10, 0.99)),
+    repeating-linear-gradient(180deg, transparent 0 4px, rgba(84, 173, 229, 0.035) 4px 5px);
+  box-shadow:
+    0 35px 100px rgba(0, 0, 0, 0.88),
+    0 0 45px rgba(255, 38, 56, 0.16),
+    inset 0 0 55px rgba(65, 160, 225, 0.04);
+  color: #f3f6ff;
+  clip-path: polygon(18px 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%, 0 18px);
+}
+
+.about-dialog::backdrop {
+  background: rgba(0, 2, 8, 0.78);
+  backdrop-filter: blur(12px);
+}
+
+.about-dialog[open] {
+  animation: aboutDialogIn 0.34s cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+
+.about-dialog__frame {
+  position: relative;
+  padding: 38px clamp(24px, 5vw, 50px) 34px;
+  border-left: 1px solid rgba(255, 38, 56, 0.5);
+}
+
+.about-dialog__close {
+  position: absolute;
+  top: 16px;
+  right: 18px;
+  padding: 3px 0;
+  border: 0;
+  border-bottom: 1px solid rgba(255, 38, 56, 0.5);
+  background: transparent;
+  color: #ff6976;
+  cursor: pointer;
+  font: inherit;
+  font-size: 9px;
+  letter-spacing: 0.16em;
+}
+
+.about-dialog__eyebrow {
+  color: #ff5967;
+  font-family: "Bahnschrift SemiCondensed", "Arial Narrow", sans-serif;
+  font-size: 9px;
+  letter-spacing: 0.24em;
+}
+
+.about-dialog__title {
+  margin-top: 8px;
+  color: #ffffff;
+  font-size: clamp(2rem, 5vw, 3.6rem);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  text-shadow: 0 0 28px rgba(81, 185, 255, 0.28);
+}
+
+.about-dialog__role {
+  margin-top: 10px;
+  color: #9ab8d2;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+}
+
+.about-dialog__copy {
+  margin-top: 26px;
+  padding: 17px 18px;
+  border-left: 1px solid #ff2638;
+  background: linear-gradient(90deg, rgba(255, 38, 56, 0.08), transparent);
+  color: #d9e2ef;
+  font-size: 13px;
+  line-height: 1.95;
+}
+
+.about-dialog__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 22px;
+}
+
+.about-dialog__tags li {
+  padding: 5px 9px;
+  border: 1px solid rgba(81, 185, 255, 0.26);
+  color: #8fb3cf;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+}
+
+.about-dialog__foot {
+  margin-top: 27px;
+  padding-top: 13px;
+  border-top: 1px solid rgba(255, 38, 56, 0.22);
+  color: #596b82;
+  font-family: "Bahnschrift SemiCondensed", "Arial Narrow", sans-serif;
+  font-size: 8px;
+  letter-spacing: 0.2em;
+}
+
+@keyframes aboutDialogIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 .hero__scroll {
