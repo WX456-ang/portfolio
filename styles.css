@@ -166,85 +166,8 @@ p {
   position: relative;
   aspect-ratio: 16 / 9;
   min-height: 620px;
-  background:
-    radial-gradient(circle at 50% 42%, rgba(124, 132, 145, 0.055), transparent 44%),
-    linear-gradient(145deg, #050506 0%, #010102 58%, #030304 100%);
+  background: var(--bg);
   overflow: hidden;
-}
-
-.hero__city {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-
-.hero__video {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
-  opacity: 0.78;
-  filter: saturate(0.84) brightness(0.94) contrast(1.06) blur(0.2px);
-  transform: scale(1.012);
-  pointer-events: none;
-  -webkit-mask-image: radial-gradient(
-    ellipse at center,
-    #000 30%,
-    rgba(0, 0, 0, 0.82) 68%,
-    transparent 100%
-  );
-  mask-image: radial-gradient(
-    ellipse at center,
-    #000 30%,
-    rgba(0, 0, 0, 0.82) 68%,
-    transparent 100%
-  );
-}
-
-.hero__scanlines {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  background:
-    repeating-linear-gradient(
-      180deg,
-      transparent 0 3px,
-      rgba(84, 94, 108, 0.035) 3px 4px
-    ),
-    radial-gradient(circle at center, transparent 28%, rgba(0, 0, 0, 0.68) 100%);
-  pointer-events: none;
-  mix-blend-mode: screen;
-}
-
-/* cursor-following image trail */
-.hero__trail {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-/* keeps the big name legible when a bright image passes behind it */
-.hero::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 4;
-  pointer-events: none;
-  background: linear-gradient(
-    100deg,
-    rgba(2, 5, 13, 0) 38%,
-    rgba(2, 5, 13, 0.62) 66%,
-    rgba(2, 5, 13, 0.92) 86%,
-    rgba(2, 5, 13, 0.98) 100%
-  );
 }
 
 .hero__telemetry {
@@ -283,38 +206,6 @@ p {
   letter-spacing: 0.22em;
   pointer-events: none;
   animation: weightlessFloatA 13s ease-in-out -4s infinite;
-}
-
-.hero__item {
-  position: absolute;
-  width: clamp(132px, 15vw, 240px);
-  margin: 0;
-  opacity: 0;
-  will-change: opacity, transform;
-  /* lands fast and already sharp */
-  transition: opacity 0.15s linear, transform 0.22s cubic-bezier(0.33, 1, 0.68, 1);
-}
-
-.hero__item img {
-  width: 100%;
-  height: auto;
-  border-radius: 12px;
-}
-
-/* landscape shots (book spreads) get more room than the portrait posters */
-.hero__item.is-wide {
-  width: clamp(178px, 21vw, 330px);
-}
-
-.hero__item.is-in {
-  opacity: 1;
-}
-
-/* exits slowly, easing to nothing */
-.hero__item.is-out {
-  opacity: 0;
-  transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .hero__aside {
@@ -707,14 +598,6 @@ p {
   gap: 16px;
 }
 
-.hero__hint {
-  font-size: 10.5px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: #6f819a;
-  animation: weightlessFloatB 9.5s ease-in-out -2s infinite;
-}
-
 .hero__text {
   display: flex;
   flex-direction: column;
@@ -728,8 +611,6 @@ p {
   padding: 130px var(--pad) 150px clamp(48px, 14vw, 320px);
   text-align: right;
   pointer-events: none;
-  background:
-    linear-gradient(90deg, transparent 0%, rgba(1, 4, 12, 0.2) 30%, rgba(1, 4, 12, 0.78) 100%);
 }
 
 .hero__eyebrow {
@@ -764,7 +645,6 @@ p {
   max-width: 33ch;
   padding: 14px 16px;
   border-right: 1px solid rgba(255, 38, 56, 0.34);
-  background: linear-gradient(90deg, transparent, rgba(1, 5, 13, 0.7));
   font-size: clamp(0.82rem, 1.02vw, 0.94rem);
   line-height: 1.85;
   color: #ff465d;
@@ -2300,7 +2180,6 @@ a.contact__value:hover {
     gap: 14px;
     min-height: 0;
     padding: 42px var(--pad) 34px;
-    background: linear-gradient(180deg, transparent, rgba(1, 4, 12, 0.72) 26%, rgba(1, 4, 12, 0.94));
   }
 
   .hero__tags {
@@ -2309,28 +2188,6 @@ a.contact__value:hover {
 
   .hero__intro {
     max-width: 46ch;
-  }
-
-  .hero__item {
-    width: clamp(112px, 30vw, 168px);
-  }
-
-  .hero__item.is-wide {
-    width: clamp(150px, 44vw, 240px);
-  }
-
-  .hero__item img {
-    border-radius: 10px;
-  }
-
-  .hero::after {
-    background: linear-gradient(
-      180deg,
-      rgba(2, 5, 13, 0) 30%,
-      rgba(2, 5, 13, 0.55) 52%,
-      rgba(2, 5, 13, 0.9) 74%,
-      rgba(2, 5, 13, 0.97) 100%
-    );
   }
 
   .lightbox__stage img {
@@ -2381,10 +2238,6 @@ a.contact__value:hover {
     scroll-behavior: auto;
   }
 
-  .hero__item {
-    transition: none;
-  }
-
   .hero__scroll i {
     animation: none;
   }
@@ -2392,7 +2245,6 @@ a.contact__value:hover {
   .hero__telemetry,
   .hero__code,
   .hero__aside,
-  .hero__hint,
   .hero__eyebrow,
   .hero__name,
   .hero__role,
