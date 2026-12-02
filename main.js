@@ -128,6 +128,38 @@
   });
 })();
 
+/* Plays the obsidian reference loop unless reduced motion is requested. */
+(function () {
+  "use strict";
+
+  var video = document.querySelector(".hero__video");
+  if (!video) {
+    return;
+  }
+
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduceMotion) {
+    video.pause();
+    return;
+  }
+
+  video.playbackRate = 0.82;
+  var playVideo = function () {
+    var playback = video.play();
+    if (playback && typeof playback.catch === "function") {
+      playback.catch(function () {
+        // Muted autoplay is normally allowed; retain the first frame if blocked.
+      });
+    }
+  };
+
+  if (video.readyState >= 2) {
+    playVideo();
+  } else {
+    video.addEventListener("loadeddata", playVideo, { once: true });
+  }
+})();
+
 /* Draws the minimalist obsidian terminal backdrop for the landing page. */
 (function () {
   "use strict";
