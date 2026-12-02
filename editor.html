@@ -1,0 +1,698 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Portfolio Content Editor</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --red: #ff2638;
+      --red-soft: #ff6472;
+      --blue: #52c7ff;
+      --bg: #03060d;
+      --panel: #08101c;
+      --line: rgba(255, 38, 56, 0.28);
+      --text: #eef4ff;
+      --muted: #8291a7;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      min-height: 100%;
+      margin: 0;
+      background:
+        linear-gradient(rgba(63, 156, 218, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(63, 156, 218, 0.035) 1px, transparent 1px),
+        var(--bg);
+      background-size: 32px 32px;
+      color: var(--text);
+      font-family: "Bahnschrift", "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+
+    button,
+    input,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .editor {
+      display: grid;
+      min-height: 100vh;
+      grid-template-columns: minmax(320px, 390px) minmax(0, 1fr);
+    }
+
+    .sidebar {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      height: 100vh;
+      flex-direction: column;
+      border-right: 1px solid var(--line);
+      background: rgba(4, 8, 16, 0.96);
+      box-shadow: 15px 0 50px rgba(0, 0, 0, 0.32);
+    }
+
+    .sidebar__head {
+      padding: 24px 22px 18px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(110deg, rgba(255, 38, 56, 0.08), transparent);
+    }
+
+    .eyebrow {
+      margin: 0 0 7px;
+      color: var(--red-soft);
+      font-size: 9px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .sidebar__status {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 9px;
+      letter-spacing: 0.12em;
+    }
+
+    .sidebar__status::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #42e08d;
+      box-shadow: 0 0 10px rgba(66, 224, 141, 0.7);
+    }
+
+    .editor-form {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 18px 30px;
+    }
+
+    .form-section {
+      margin-bottom: 24px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .form-section:last-child {
+      border-bottom: 0;
+    }
+
+    .form-section h2 {
+      margin: 0 0 12px;
+      color: var(--red-soft);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 11px;
+    }
+
+    label > span {
+      display: block;
+      margin-bottom: 5px;
+      color: #9dacbf;
+      font-size: 9px;
+      letter-spacing: 0.08em;
+    }
+
+    input[type="text"],
+    textarea {
+      width: 100%;
+      border: 1px solid rgba(76, 174, 235, 0.18);
+      background: rgba(0, 0, 0, 0.3);
+      color: var(--text);
+      outline: none;
+      transition: border-color 160ms ease, box-shadow 160ms ease;
+    }
+
+    input[type="text"] {
+      height: 35px;
+      padding: 0 10px;
+      font-size: 11px;
+    }
+
+    textarea {
+      min-height: 92px;
+      padding: 9px 10px;
+      resize: vertical;
+      font-size: 11px;
+      line-height: 1.7;
+    }
+
+    input[type="text"]:focus,
+    textarea:focus {
+      border-color: rgba(255, 38, 56, 0.72);
+      box-shadow: 0 0 14px rgba(255, 38, 56, 0.12);
+    }
+
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+    }
+
+    .photo-picker {
+      position: relative;
+      display: block;
+      aspect-ratio: 1;
+      margin: 0;
+      overflow: hidden;
+      border: 1px solid rgba(255, 38, 56, 0.28);
+      background: #05080e;
+    }
+
+    .photo-picker input {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      width: 100%;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .photo-picker img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.72;
+    }
+
+    .photo-picker span {
+      position: absolute;
+      inset: auto 0 0;
+      padding: 8px;
+      background: linear-gradient(transparent, rgba(0, 0, 0, 0.85));
+      color: #d9e5f4;
+      font-size: 8px;
+      letter-spacing: 0.1em;
+    }
+
+    .photo-picker:hover img {
+      opacity: 1;
+    }
+
+    .sidebar__actions {
+      display: grid;
+      flex: 0 0 auto;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 14px 18px 18px;
+      border-top: 1px solid var(--line);
+      background: rgba(3, 7, 14, 0.98);
+    }
+
+    .action {
+      min-height: 39px;
+      padding: 8px 10px;
+      border: 1px solid rgba(255, 38, 56, 0.45);
+      background: rgba(255, 38, 56, 0.07);
+      color: #ff7480;
+      font-size: 9px;
+      letter-spacing: 0.08em;
+      transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
+    }
+
+    .action:hover,
+    .action:focus-visible {
+      border-color: var(--red);
+      background: var(--red);
+      color: #fff;
+      outline: none;
+    }
+
+    .action--primary {
+      grid-column: 1 / -1;
+      background: linear-gradient(90deg, #a60923, #ff2638);
+      color: #fff;
+      font-size: 10px;
+    }
+
+    .workspace {
+      display: flex;
+      min-width: 0;
+      height: 100vh;
+      flex-direction: column;
+      background: #01040a;
+    }
+
+    .workspace__bar {
+      display: flex;
+      min-height: 58px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 0 18px;
+      border-bottom: 1px solid rgba(82, 199, 255, 0.18);
+      background: rgba(3, 9, 17, 0.96);
+    }
+
+    .workspace__tabs {
+      display: flex;
+      gap: 8px;
+    }
+
+    .preview-tab {
+      padding: 7px 12px;
+      border: 1px solid rgba(82, 199, 255, 0.24);
+      background: transparent;
+      color: #86a5bd;
+      font-size: 9px;
+      letter-spacing: 0.08em;
+    }
+
+    .preview-tab:hover,
+    .preview-tab:focus-visible {
+      border-color: var(--blue);
+      color: #fff;
+      outline: none;
+    }
+
+    .workspace__note {
+      color: #60748a;
+      font-size: 8px;
+      letter-spacing: 0.1em;
+    }
+
+    .preview-wrap {
+      position: relative;
+      flex: 1;
+      padding: 14px;
+      overflow: hidden;
+    }
+
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: 1px solid rgba(255, 38, 56, 0.28);
+      background: #02050d;
+      box-shadow: 0 0 30px rgba(255, 38, 56, 0.08);
+    }
+
+    .toast {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 20;
+      padding: 10px 14px;
+      border: 1px solid var(--red);
+      background: rgba(8, 10, 17, 0.96);
+      color: #fff;
+      font-size: 10px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 180ms ease, transform 180ms ease;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 860px) {
+      .editor {
+        height: auto;
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        height: auto;
+      }
+
+      .editor-form {
+        overflow: visible;
+      }
+
+      .workspace {
+        height: 78vh;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="editor">
+    <aside class="sidebar">
+      <header class="sidebar__head">
+        <p class="eyebrow">W.ang.X- / Content Studio</p>
+        <h1>Portfolio Editor</h1>
+        <p class="sidebar__status">LIVE PREVIEW CONNECTED</p>
+      </header>
+
+      <form class="editor-form" id="editorForm">
+        <section class="form-section">
+          <h2>首页信息</h2>
+          <label>
+            <span>品牌标识 / Brand</span>
+            <input type="text" id="brand" name="brand">
+          </label>
+          <label>
+            <span>主标题 / Hero name</span>
+            <input type="text" id="heroName" name="heroName">
+          </label>
+          <label>
+            <span>身份说明 / Role</span>
+            <input type="text" id="heroRole" name="heroRole">
+          </label>
+          <label>
+            <span>首页简介 / Intro</span>
+            <textarea id="heroIntro" name="heroIntro"></textarea>
+          </label>
+          <label>
+            <span>标签，用中文或英文逗号分隔</span>
+            <input type="text" id="tags" name="tags">
+          </label>
+        </section>
+
+        <section class="form-section">
+          <h2>个人简介</h2>
+          <label>
+            <span>问候语 / Greeting</span>
+            <input type="text" id="profileGreeting" name="profileGreeting">
+          </label>
+          <label>
+            <span>简介标题 / Profile name</span>
+            <input type="text" id="profileName" name="profileName">
+          </label>
+          <label>
+            <span>简介正文 / Profile copy</span>
+            <textarea id="profileLead" name="profileLead"></textarea>
+          </label>
+        </section>
+
+        <section class="form-section">
+          <h2>照片</h2>
+          <div class="photo-grid">
+            <label class="photo-picker">
+              <input type="file" accept="image/*" data-image-key="main">
+              <img id="previewMain" src="assets/profile/profile-main.webp" alt="">
+              <span>主肖像</span>
+            </label>
+            <label class="photo-picker">
+              <input type="file" accept="image/*" data-image-key="thumb1">
+              <img id="previewThumb1" src="assets/profile/profile-01.webp" alt="">
+              <span>生活照 01</span>
+            </label>
+            <label class="photo-picker">
+              <input type="file" accept="image/*" data-image-key="thumb2">
+              <img id="previewThumb2" src="assets/profile/profile-02.webp" alt="">
+              <span>生活照 02</span>
+            </label>
+            <label class="photo-picker">
+              <input type="file" accept="image/*" data-image-key="thumb3">
+              <img id="previewThumb3" src="assets/profile/profile-03.webp" alt="">
+              <span>生活照 03</span>
+            </label>
+          </div>
+        </section>
+      </form>
+
+      <div class="sidebar__actions">
+        <button class="action action--primary" id="downloadButton" type="button">下载修改后的 index.html</button>
+        <button class="action" id="saveButton" type="button">保存浏览器草稿</button>
+        <button class="action" id="resetButton" type="button">恢复默认</button>
+      </div>
+    </aside>
+
+    <section class="workspace">
+      <header class="workspace__bar">
+        <div class="workspace__tabs">
+          <button class="preview-tab" id="homePreview" type="button">首页预览</button>
+          <button class="preview-tab" id="profilePreview" type="button">打开个人简介</button>
+          <button class="preview-tab" id="reloadPreview" type="button">重新载入</button>
+        </div>
+        <span class="workspace__note">编辑内容会实时显示在右侧预览中</span>
+      </header>
+      <div class="preview-wrap">
+        <iframe id="previewFrame" src="index.html?from=editor"></iframe>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var STORAGE_KEY = "wangxPortfolioEditorDraft";
+      var defaults = {
+        brand: "W.ang.X-",
+        heroName: "W.ang.X-",
+        heroRole: "视觉传达设计：汪馨",
+        heroIntro: "我用文字、图像与秩序感做事。品牌视觉、书籍编辑、插画与信息可视化，都是把复杂内容整理成清晰画面的过程。克制的版式、精准的色彩、耐看的细节，是我一贯的工作方式。",
+        tags: ["品牌视觉", "编辑设计", "插画", "信息可视化", "动态影像"],
+        profileGreeting: "Hola!",
+        profileName: "Soy W.ang.X-",
+        profileLead: "我用文字、图像与秩序感做事。品牌视觉、书籍编辑、插画与信息可视化，都是把复杂内容整理成清晰画面的过程。克制的版式、精准的色彩、耐看的细节，是我一贯的工作方式。"
+      };
+      var form = document.getElementById("editorForm");
+      var frame = document.getElementById("previewFrame");
+      var toast = document.getElementById("toast");
+      var imageData = {
+        main: "",
+        thumb1: "",
+        thumb2: "",
+        thumb3: ""
+      };
+      var previewFrameTimer = 0;
+
+      function showToast(message) {
+        toast.textContent = message;
+        toast.classList.add("is-visible");
+        window.clearTimeout(showToast.timer);
+        showToast.timer = window.setTimeout(function () {
+          toast.classList.remove("is-visible");
+        }, 2200);
+      }
+
+      function parseTags(value) {
+        return String(value || "")
+          .split(/[,，\n]/)
+          .map(function (item) { return item.trim(); })
+          .filter(Boolean);
+      }
+
+      function collectDraft(includeImages) {
+        var draft = {
+          brand: document.getElementById("brand").value,
+          heroName: document.getElementById("heroName").value,
+          heroRole: document.getElementById("heroRole").value,
+          heroIntro: document.getElementById("heroIntro").value,
+          tags: parseTags(document.getElementById("tags").value),
+          profileGreeting: document.getElementById("profileGreeting").value,
+          profileName: document.getElementById("profileName").value,
+          profileLead: document.getElementById("profileLead").value
+        };
+        if (includeImages) {
+          draft.images = {};
+          Object.keys(imageData).forEach(function (key) {
+            if (imageData[key]) {
+              draft.images[key] = imageData[key];
+            }
+          });
+        }
+        return draft;
+      }
+
+      function applyDraftToForm(draft) {
+        var source = Object.assign({}, defaults, draft || {});
+        document.getElementById("brand").value = source.brand;
+        document.getElementById("heroName").value = source.heroName;
+        document.getElementById("heroRole").value = source.heroRole;
+        document.getElementById("heroIntro").value = source.heroIntro;
+        document.getElementById("tags").value = (source.tags || []).join(" / ");
+        document.getElementById("profileGreeting").value = source.profileGreeting;
+        document.getElementById("profileName").value = source.profileName;
+        document.getElementById("profileLead").value = source.profileLead;
+      }
+
+      function postPreview() {
+        if (!frame.contentWindow) {
+          return;
+        }
+        frame.contentWindow.postMessage({
+          type: "portfolio-editor:preview",
+          draft: collectDraft(true)
+        }, window.location.origin);
+      }
+
+      function schedulePreview() {
+        window.cancelAnimationFrame(previewFrameTimer);
+        previewFrameTimer = window.requestAnimationFrame(postPreview);
+      }
+
+      function setPreviewProfile(open) {
+        if (!frame.contentWindow) {
+          return;
+        }
+        frame.contentWindow.postMessage({
+          type: open ? "portfolio-editor:open-profile" : "portfolio-editor:close-profile"
+        }, window.location.origin);
+      }
+
+      function saveDraft() {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(collectDraft(false)));
+          showToast("草稿已保存到当前浏览器");
+        } catch (error) {
+          showToast("浏览器存储空间不可用");
+        }
+      }
+
+      function resetEditor() {
+        try {
+          window.localStorage.removeItem(STORAGE_KEY);
+        } catch (error) {
+          // Ignore blocked storage.
+        }
+        imageData = { main: "", thumb1: "", thumb2: "", thumb3: "" };
+        applyDraftToForm(defaults);
+        document.getElementById("previewMain").src = "assets/profile/profile-main.webp";
+        document.getElementById("previewThumb1").src = "assets/profile/profile-01.webp";
+        document.getElementById("previewThumb2").src = "assets/profile/profile-02.webp";
+        document.getElementById("previewThumb3").src = "assets/profile/profile-03.webp";
+        frame.src = "index.html?from=editor&reset=" + Date.now();
+        showToast("已恢复默认内容");
+      }
+
+      function setElementText(root, selector, value) {
+        var element = root.querySelector(selector);
+        if (element && typeof value === "string") {
+          element.textContent = value;
+        }
+      }
+
+      async function downloadHtml() {
+        try {
+          var response = await fetch("index.html?export=" + Date.now(), { cache: "no-store" });
+          if (!response.ok) {
+            throw new Error("Unable to load index.html");
+          }
+          var source = await response.text();
+          var parsed = new DOMParser().parseFromString(source, "text/html");
+          var draft = collectDraft(true);
+          setElementText(parsed, "#brandMark", draft.brand);
+          setElementText(parsed, "#heroName", draft.heroName);
+          setElementText(parsed, "#heroRole", draft.heroRole);
+          setElementText(parsed, "#heroIntro", draft.heroIntro);
+          setElementText(parsed, "#aboutLead", draft.profileLead);
+
+          var title = parsed.querySelector("#aboutTitle");
+          if (title) {
+            var titleSpan = document.createElement("span");
+            titleSpan.textContent = draft.profileGreeting;
+            title.replaceChildren(titleSpan, document.createTextNode(" " + draft.profileName));
+          }
+
+          var tags = parsed.querySelector("#heroTags");
+          if (tags) {
+            tags.replaceChildren();
+            draft.tags.forEach(function (tag) {
+              var item = document.createElement("li");
+              item.textContent = tag;
+              tags.appendChild(item);
+            });
+          }
+
+          var imageMap = {
+            profileMainImage: draft.images.main,
+            profileThumb1: draft.images.thumb1,
+            profileThumb2: draft.images.thumb2,
+            profileThumb3: draft.images.thumb3
+          };
+          Object.keys(imageMap).forEach(function (id) {
+            var element = parsed.getElementById(id);
+            if (element && imageMap[id]) {
+              element.src = imageMap[id];
+              element.removeAttribute("width");
+              element.removeAttribute("height");
+            }
+          });
+
+          var output = "<!doctype html>\n" + parsed.documentElement.outerHTML;
+          var blob = new Blob([output], { type: "text/html;charset=utf-8" });
+          var link = document.createElement("a");
+          link.href = URL.createObjectURL(blob);
+          link.download = "index-edited.html";
+          link.click();
+          window.setTimeout(function () {
+            URL.revokeObjectURL(link.href);
+          }, 1000);
+          showToast("已生成 index-edited.html");
+        } catch (error) {
+          showToast("导出失败，请刷新页面后重试");
+        }
+      }
+
+      form.addEventListener("input", schedulePreview);
+      form.addEventListener("change", schedulePreview);
+      Array.from(document.querySelectorAll('input[type="file"][data-image-key]')).forEach(function (input) {
+        input.addEventListener("change", function () {
+          var file = input.files && input.files[0];
+          if (!file) {
+            return;
+          }
+          var reader = new FileReader();
+          reader.addEventListener("load", function () {
+            var key = input.dataset.imageKey;
+            imageData[key] = reader.result;
+            document.getElementById("preview" + key.charAt(0).toUpperCase() + key.slice(1)).src = reader.result;
+            schedulePreview();
+            showToast("图片已载入预览");
+          });
+          reader.readAsDataURL(file);
+        });
+      });
+
+      document.getElementById("homePreview").addEventListener("click", function () {
+        setPreviewProfile(false);
+      });
+      document.getElementById("profilePreview").addEventListener("click", function () {
+        postPreview();
+        window.setTimeout(function () { setPreviewProfile(true); }, 120);
+      });
+      document.getElementById("reloadPreview").addEventListener("click", function () {
+        frame.src = "index.html?from=editor&reload=" + Date.now();
+      });
+      document.getElementById("saveButton").addEventListener("click", saveDraft);
+      document.getElementById("resetButton").addEventListener("click", resetEditor);
+      document.getElementById("downloadButton").addEventListener("click", downloadHtml);
+
+      try {
+        var saved = window.localStorage.getItem(STORAGE_KEY);
+        applyDraftToForm(saved ? JSON.parse(saved) : defaults);
+      } catch (error) {
+        applyDraftToForm(defaults);
+      }
+
+      frame.addEventListener("load", function () {
+        postPreview();
+      });
+    })();
+  </script>
+</body>
+</html>

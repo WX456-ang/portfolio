@@ -647,3 +647,102 @@
     button.focus();
   });
 })();
+
+/* Applies live preview edits from editor.html and restores local drafts. */
+(function () {
+  "use strict";
+
+  var STORAGE_KEY = "wangxPortfolioEditorDraft";
+  var dialog = document.getElementById("aboutDialog");
+
+  function setText(id, value) {
+    var element = document.getElementById(id);
+    if (element && typeof value === "string") {
+      element.textContent = value;
+    }
+  }
+
+  function applyDraft(draft) {
+    if (!draft || typeof draft !== "object") {
+      return;
+    }
+
+    setText("brandMark", draft.brand);
+    setText("heroName", draft.heroName);
+    setText("heroRole", draft.heroRole);
+    setText("heroIntro", draft.heroIntro);
+    setText("aboutLead", draft.profileLead);
+
+    var title = document.getElementById("aboutTitle");
+    if (title) {
+      var greeting = document.createElement("span");
+      greeting.textContent = draft.profileGreeting || "";
+      title.replaceChildren(
+        greeting,
+        document.createTextNode(draft.profileName ? " " + draft.profileName : "")
+      );
+    }
+
+    var tags = document.getElementById("heroTags");
+    if (tags && Array.isArray(draft.tags)) {
+      var tagFragment = document.createDocumentFragment();
+      draft.tags.forEach(function (tag) {
+        if (!String(tag).trim()) {
+          return;
+        }
+        var item = document.createElement("li");
+        item.textContent = String(tag).trim();
+        tagFragment.appendChild(item);
+      });
+      tags.replaceChildren(tagFragment);
+    }
+
+    var images = draft.images || {};
+    [
+      ["profileMainImage", images.main],
+      ["profileThumb1", images.thumb1],
+      ["profileThumb2", images.thumb2],
+      ["profileThumb3", images.thumb3]
+    ].forEach(function (entry) {
+      var image = document.getElementById(entry[0]);
+      if (image && entry[1]) {
+        image.src = entry[1];
+      }
+    });
+  }
+
+  window.addEventListener("message", function (event) {
+    if (event.source !== window.parent) {
+      return;
+    }
+    if (event.data && event.data.type === "portfolio-editor:preview") {
+      applyDraft(event.data.draft);
+    }
+    if (event.data && event.data.type === "portfolio-editor:open-profile" && dialog) {
+      if (dialog.open) {
+        return;
+      }
+      if (typeof dialog.showModal === "function") {
+        dialog.showModal();
+      } else {
+        dialog.setAttribute("open", "");
+      }
+    }
+    if (event.data && event.data.type === "portfolio-editor:close-profile" && dialog) {
+      if (typeof dialog.close === "function") {
+        dialog.close();
+      } else {
+        dialog.removeAttribute("open");
+      }
+    }
+  });
+
+  try {
+    var savedDraft = window.localStorage.getItem(STORAGE_KEY);
+    if (savedDraft) {
+      applyDraft(JSON.parse(savedDraft));
+    }
+  } catch (error) {
+    // A blocked storage API should not affect the portfolio page.
+  }
+})();
