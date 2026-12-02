@@ -150,6 +150,16 @@
   var height = 0;
   var pixelRatio = 1;
   var particles = [];
+  var wireCards = [
+    { x: 0.055, y: 0.20, width: 0.062, rotation: -0.16, phase: 0.2, driftX: 8, driftY: 17 },
+    { x: 0.18, y: 0.62, width: 0.048, rotation: 0.09, phase: 1.6, driftX: 6, driftY: 14 },
+    { x: 0.32, y: 0.31, width: 0.052, rotation: -0.08, phase: 3.1, driftX: 9, driftY: 19 },
+    { x: 0.44, y: 0.57, width: 0.045, rotation: 0.12, phase: 4.4, driftX: 7, driftY: 16 },
+    { x: 0.61, y: 0.25, width: 0.058, rotation: -0.12, phase: 2.4, driftX: 8, driftY: 15 },
+    { x: 0.77, y: 0.13, width: 0.070, rotation: 0.11, phase: 5.2, driftX: 10, driftY: 20 },
+    { x: 0.87, y: 0.57, width: 0.052, rotation: -0.07, phase: 0.8, driftX: 6, driftY: 13 },
+    { x: 0.68, y: 0.69, width: 0.040, rotation: 0.06, phase: 3.8, driftX: 5, driftY: 12 }
+  ];
   var animationFrame = 0;
   var resizeFrame = 0;
 
@@ -275,16 +285,6 @@
       backdropContext.stroke();
     }
 
-    var cards = [
-      { x: width * 0.055, y: height * 0.23, width: width * 0.065, rotation: -0.17 },
-      { x: width * 0.77, y: height * 0.13, width: width * 0.073, rotation: 0.12 },
-      { x: width * 0.87, y: height * 0.57, width: width * 0.052, rotation: -0.08 },
-      { x: width * 0.19, y: height * 0.67, width: width * 0.045, rotation: 0.08 }
-    ];
-    cards.forEach(function (card) {
-      drawWireCard(backdropContext, card);
-    });
-
     backdropContext.save();
     backdropContext.font = "7px Bahnschrift, sans-serif";
     backdropContext.fillStyle = "rgba(255, 48, 69, 0.11)";
@@ -317,6 +317,17 @@
     context.clearRect(0, 0, canvas.width, canvas.height);
     context.drawImage(backdrop, 0, 0);
     context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+
+    wireCards.forEach(function (card) {
+      var floatX = reduceMotion ? 0 : Math.sin(time * 0.00042 + card.phase) * card.driftX;
+      var floatY = reduceMotion ? 0 : Math.cos(time * 0.00031 + card.phase) * card.driftY;
+      drawWireCard(context, {
+        x: width * card.x + floatX,
+        y: height * card.y + floatY,
+        width: Math.max(42, width * card.width),
+        rotation: card.rotation + (reduceMotion ? 0 : Math.sin(time * 0.00026 + card.phase) * 0.025)
+      });
+    });
 
     var scanY = (time * 0.035) % Math.max(1, height);
     var scan = context.createLinearGradient(0, scanY - 22, 0, scanY + 22);
