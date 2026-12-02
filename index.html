@@ -9,7 +9,7 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="stylesheet" href="styles.css?v=16">
+  <link rel="stylesheet" href="styles.css?v=17">
 </head>
 <body>
   <header class="topbar" id="topbar">
@@ -114,92 +114,73 @@
 
       <dialog class="about-dialog" id="aboutDialog" aria-labelledby="aboutTitle">
         <div class="about-dialog__frame">
-          <header class="about-dialog__topbar">
+          <header class="about-editorial__nav">
             <button class="about-dialog__close" id="aboutClose" type="button" aria-label="关闭个人简介">
               <span aria-hidden="true">‹</span>
               [ BACK ]
             </button>
-            <div class="about-dialog__brand">
-              <span class="about-dialog__brand-icon" aria-hidden="true">◎</span>
-              <div>
-                <strong>W.ang.X-</strong>
-                <span>PROFILE DECK <b>v2.077</b></span>
-                <small>TACTICAL PORTFOLIO IDENTIFIER SYSTEM</small>
-              </div>
-            </div>
-            <div class="about-dialog__system" aria-hidden="true">
-              <span>DATABASE: ACCESS_GRANTED</span>
-              <b>PORTFOLIO / 2026</b>
-            </div>
+            <span>W.ang.X- / PERSONAL PROFILE / 2026</span>
           </header>
 
-          <div class="about-dialog__content">
-            <section class="about-profile-card" aria-label="个人身份卡">
-              <div class="about-profile-card__art" aria-hidden="true">
-                <span class="about-profile-card__orbit"></span>
-                <span class="about-profile-card__mark">W</span>
-              </div>
-              <div class="about-profile-card__identity">
-                <p>W.ang.X-</p>
-                <h2>汪馨</h2>
-                <span>VISUAL COMMUNICATION DESIGN</span>
-              </div>
-              <div class="about-profile-card__foot">
-                <strong>PORTFOLIO CARD</strong>
-                <span>DESIGNER: WANG.X-</span>
-                <b>2026</b>
-              </div>
-            </section>
+          <div class="about-editorial__body">
+            <figure class="about-editorial__portrait">
+              <img src="assets/profile/profile-main.webp" alt="汪馨个人肖像" width="722" height="914">
+              <figcaption>
+                <span>W.ang.X-</span>
+                <b>汪馨</b>
+              </figcaption>
+            </figure>
 
-            <section class="about-dialog__panel">
-              <div class="about-dialog__panel-head">
-                <div>
-                  <p class="about-dialog__eyebrow">● DATA_CARD FILE: Personal Profile</p>
-                  <h2 class="about-dialog__title" id="aboutTitle">个人简介</h2>
-                  <p class="about-dialog__role">Visual Communication Designer</p>
-                </div>
-                <span class="about-dialog__badge">PORTFOLIO / 2026</span>
-              </div>
-
-              <div class="about-dialog__section">
-                <h3>PROFILE / ABOUT</h3>
-                <p class="about-dialog__copy">
+            <div class="about-editorial__copy">
+              <p class="about-editorial__eyebrow">PORTFOLIO / VISUAL COMMUNICATION DESIGN</p>
+              <h2 id="aboutTitle">
+                <span>Hola!</span> Soy W.ang.X-
+              </h2>
+              <p class="about-editorial__lead">
                   我用文字、图像与秩序感做事。品牌视觉、书籍编辑、插画与信息可视化，
                   都是把复杂内容整理成清晰画面的过程。克制的版式、精准的色彩、耐看的细节，
                   是我一贯的工作方式。
-                </p>
-              </div>
+              </p>
 
-              <div class="about-dialog__metrics">
-                <div class="about-dialog__metric">
-                  <div>
-                    <span>VISUAL IDENTITY</span>
-                    <b>ACTIVE</b>
-                  </div>
-                  <i style="width: 92%"></i>
-                </div>
-                <div class="about-dialog__metric about-dialog__metric--blue">
-                  <div>
-                    <span>EDITORIAL &amp; NARRATIVE</span>
-                    <b>ACTIVE</b>
-                  </div>
-                  <i style="width: 86%"></i>
-                </div>
-              </div>
+              <div class="about-editorial__columns">
+                <section>
+                  <h3>Experiencia / 设计领域</h3>
+                  <ul class="about-editorial__list">
+                    <li><b>01</b><span>品牌视觉<small>Visual Identity / Brand System</small></span></li>
+                    <li><b>02</b><span>编辑设计<small>Editorial / Book Design</small></span></li>
+                    <li><b>03</b><span>插画创作<small>Illustration / Visual Story</small></span></li>
+                    <li><b>04</b><span>信息可视化<small>Information / Data Narrative</small></span></li>
+                    <li><b>05</b><span>动态影像<small>Motion / Digital Media</small></span></li>
+                  </ul>
+                </section>
 
-              <div class="about-dialog__expertise">
-                <h3>EXPERTISE &amp; PRACTICE</h3>
-                <ul class="about-dialog__tags">
-                  <li>品牌视觉</li>
-                  <li>编辑设计</li>
-                  <li>插画</li>
-                  <li>信息可视化</li>
-                  <li>动态影像</li>
-                </ul>
+                <section>
+                  <h3>Enfoque / 创作方式</h3>
+                  <ul class="about-editorial__focus">
+                    <li><b>版式与层级</b><span>用节奏与留白组织阅读路径</span></li>
+                    <li><b>色彩与质感</b><span>建立克制、精准的视觉气质</span></li>
+                    <li><b>叙事与信息</b><span>把复杂内容转译为清晰画面</span></li>
+                    <li><b>细节与秩序</b><span>在耐看的细节中保持系统一致</span></li>
+                  </ul>
+                  <p class="about-editorial__stamp">HECHO POR W.ang.X</p>
+                </section>
               </div>
+            </div>
+          </div>
 
-              <p class="about-dialog__foot">VISUAL COMMUNICATION DESIGN · PORTFOLIO 2026</p>
-            </section>
+          <div class="about-editorial__gallery" aria-label="生活照片">
+            <figure>
+              <img src="assets/profile/profile-01.webp" alt="汪馨生活照一" width="1280" height="2392">
+              <figcaption>01 / DAILY NOTE · FIELD</figcaption>
+            </figure>
+            <figure>
+              <img src="assets/profile/profile-02.webp" alt="汪馨生活照二" width="1280" height="2004">
+              <figcaption>02 / DAILY NOTE · PAUSE</figcaption>
+            </figure>
+            <figure>
+              <img src="assets/profile/profile-03.webp" alt="汪馨生活照三" width="1280" height="1920">
+              <figcaption>03 / DAILY NOTE · LIGHT</figcaption>
+            </figure>
           </div>
         </div>
       </dialog>
