@@ -189,8 +189,8 @@ p {
   height: 100%;
   object-fit: cover;
   object-position: center;
-  opacity: 0.54;
-  filter: saturate(0.76) brightness(0.74) contrast(1.1) blur(0.35px);
+  opacity: 0.78;
+  filter: saturate(0.84) brightness(0.94) contrast(1.06) blur(0.2px);
   transform: scale(1.012);
   pointer-events: none;
   -webkit-mask-image: radial-gradient(
