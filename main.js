@@ -672,6 +672,11 @@
     setText("heroRole", draft.heroRole);
     setText("heroIntro", draft.heroIntro);
     setText("aboutLead", draft.profileLead);
+    setText("aboutName", draft.name || "待填写");
+    setText("aboutAge", draft.age || "待填写");
+    setText("aboutContact", draft.contact || "待填写");
+    setText("aboutEmail", draft.email || "待填写");
+    setText("aboutAppearance", draft.appearance || "待填写");
 
     var title = document.getElementById("aboutTitle");
     if (title) {
